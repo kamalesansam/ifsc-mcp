@@ -74,3 +74,73 @@ FAIL.
 - No analytics on the site; RULES.md's public-site list does not ask for it.
 - LOOKS.md still lists ifsc-mcp as `status: planned`; set it to shipped with first screens when the page ships.
 - The headline weight (400) is still "Waiting on Sam, default shipped".
+
+## Round 2, 2026-12-10
+
+Re-tested the rebuilt preview at http://localhost:4173/ifsc-mcp/ (commit 373ff41) with Playwright at 360, 390, 430, 768, 1024 and 1280 px wide, and at 1280 x 609 and 1024 x 600. Every state was run again, not only the ones that failed in round 1.
+
+### Checklist
+
+- A1. PASS. The 35% hint zero is gone (no `zero-hint` in src or the built CSS). The only `opacity` left is the print keyframe. A grep finds no gradient, shadow, blur, italic, emoji, em dash, icon or monospace, and the accent appears only on `.btn-primary` and `:focus-visible`.
+- A2. PASS. Every colour resolves to the six tokens in DESIGN.md section 2.
+- A3. PASS. Libre Caslon Display 400 and Atkinson Hyperlegible Next 400 and 600 load, and no other weight is used. Headlines are in sentence case with no italic, and numbers use tabular figures. The smallest text is 14 px. `--fs-box` is now 16 to 28 px and is in DESIGN.md first.
+- A4. PASS. The status line matches the revised spec: "Found in file 1 of 53 for SBIN0000001." The spec dropped "The tool read X KB." for a reason written under "Decisions taken": the page cannot see the server's compression. That narrows a string and adds no unbuilt claim, so I accept it. Steps 3 and 4 read "53 files of up to 500" and "at most 9 steps", as the spec now says.
+- A5. PASS. SBIN0000001 and its slip from release v2.0.62 show on first view, and the register lists 260 banks.
+- B1. PASS. docs/specs/screenshots/playground-390.jpg (390 x 5916) and playground-1280.jpg were updated and match the live page.
+- B2. PASS. scrollWidth equals clientWidth at all eight sizes. The inset is 16 px at 360 and 390. No visible control is under 44 x 44 px: nearest codes 112 x 44 and 108 x 44, "Try again" 68 x 44.
+- B3. PASS. No storage APIs, no app-scheme links.
+- B4. PASS. No viewport-height units on the page; the 404 uses `100svh`.
+- C1. PASS. Page JS is 28,469 B gzipped (budget 40 KB). The data is now 586 bank files of up to 500 rows. The largest is UTIB/12.json at 31,858 B gzipped (31,587 B at -9), so all are under 40 KB. The index is 5,909 B.
+- C2. PASS. No images on the page; the 404's screenshot is AVIF with a WebP fallback.
+- C3. PASS. Only opacity and transform animate.
+- C4. PASS. Lighthouse mobile performance 100 (re-run): LCP 0.8 s, CLS 0.001, TBT 60 ms.
+- D1. PASS. With main.js held 1.5 s the page is 5916 px tall at 390 and 5574 px at 1280, before and after the script. With that hold the stamp is skipped and the slip stays at opacity 1.
+- D2. PASS. Under reduced motion: no box is unstamped, the slip rows are at opacity 1 from the start, and after a lookup the animation is "none".
+- D3. FAIL. Round 1's three findings are fixed:
+  - The status block is a fixed 130 px in every state at 360, 390 and 1280, and the slip never moves. Measured with the longest bank name, CRUB0999999, then SBIN0999999, SBINO000001, ZZZZ0000001, nine characters, a failed request, loading and the 8 s slow line.
+  - Typing after "Not yet." clears the line.
+  - A 300-character paste and "Look up" says "This one has 300."
+  
+  New on the re-run: answers land out of order. Make one lookup slow (UTIB0000001, its bank file held 3 s), then look up HDFC0CAACOB. HDFC's slip prints first. Then, at about 3 s, UTIB's late answer replaces it: the boxes still say HDFC0CAACOB, but the status, slip, steps and Asked show UTIB0000001. The same happened in the run that ended with a 300-character paste: a slow UTIB0000002 answer overwrote the "Not yet." line.
+- D4. PASS. Hover and press apply only to the primary and text buttons.
+- E1. PASS. The rule-list pass finds nothing left; the two round-1 findings (rule 13, the 2.00:1 zero) are gone.
+- E2. FAIL. First view still flickers when the script arrives after paint but before 1.5 s. Held 0.8 s, the code and the slip are painted at full opacity. Then, at 0.9 s, all 11 boxes blank and the slip drops to opacity 0, and both replay. The guard `performance.now() > 1500` only covers scripts later than 1.5 s. On a normal fast load there is no flicker: the slip is hidden from about 90 ms and prints once at 1.2 to 1.6 s. The box glyphs are fixed (see Refined).
+- E3. PASS. All 14 tab stops show a 2 px #be3418 ring at a 2 px offset, and the ring on the code input encloses the boxes. Text pairs measure 11.72:1 (ink on paper and paper on the band) and 4.91:1 (button text). No low-contrast text is left.
+- E4. PASS. Nothing writes data; the page only sends GET requests for static JSON files.
+- F1. PASS. All nine acceptance criteria are met (below).
+- F2. PASS. No TODO, placeholder, lorem or commented-out code.
+- G. PASS. Unchanged from round 1: a branded 404 with a real screenshot, a unique title and description, og.png at 1200 x 630, favicons and a manifest, robots.txt, sitemap.xml, alt text, links onward from every page.
+
+### Acceptance criteria
+
+1. PASS. At 390 x 844: h1 from 92 to 177 px, boxes from 359 to 407 px, "Look up" ends at 554 px, the slip starts at 720 px.
+2. PASS. Script held 1.5 s: 5916 px before and after at 390, 5574 px at 1280.
+3. PASS. Typing "hdfc0caacob" (the eleventh character looks it up) and pressing Enter prints "Akhand Anand Co.op Bank" and "Code belongs to: HDFC Bank".
+4. PASS. A 300-character paste at 360 px leaves scrollWidth at 360 and shows "Only the first eleven characters fit. You pasted 300."
+5. PASS. SBINO000001 gives "Not yet. The fifth character is always a zero. This one is "O"." SBIN0999999 gives the tool's sentence, "Nearest codes:", and SBIN00CARDS and SBIN0COLLEC as working buttons.
+6. PASS. `npx vitest run`: 34 of 34 pass, including the stdio server compared with the page's handlers.
+7. PASS. No monospace, terminal window, italic or shadow; one accent.
+8. PASS. 183,214, 260, 2,199, 1,035, 19 and the twelve register counts equal index.json. SBIN's 53 files and the 500-row limit come from the index (`chunkRows`) and are no longer a constant.
+9. PASS. check_demo.py: PASS at 390 and 1280 px. check_look.py ifsc-mcp: PASS. Lighthouse mobile performance 100.
+
+### Told apart
+
+PASS. The look is unchanged: pale green paper, one narrow column, eleven grouped boxes and a light hairline slip. It is unlike retrieval-bench's charcoal hero, llm-evals' buff sheet with its rail, nav-pipeline's salmon page with its chart, order-book's split grounds, and approval-agent's ivory page with a dark slip.
+
+### Refined
+
+PASS. Box glyphs are now Atkinson 600 at 16 px at 360 px. A "W" inks 14 of the box's 21.3 inner pixels (3.6 px each side) and an "M" 12 (4.6 px). With 48 px tall boxes the row reads light and printed, no longer wall to wall. The Caslon headlines are unchanged and fine.
+
+### Verdict
+
+FAIL.
+
+1. Ignore stale answers. In `lookUp` (src/main.ts), give each call a sequence number. When its trace or its error arrives, render nothing (slip, steps, Asked, Answered, status, "Try again") unless it is still the latest call. Re-run: make UTIB0000001's file slow, look up HDFC0CAACOB, and confirm that HDFC0CAACOB stays on every part of the page. Unblocks D3.
+2. Never hide what has already painted. Either decide the stamp from paint, not from a time: skip the stamp and the first print when `performance.getEntriesByType("paint").length > 0` at the moment the script runs. Or move the stamp and the first print into CSS animations that run from the first frame (each box with `animation-delay` of 100 ms times its position, the slip rows at 1.15 s). Then the replay is no longer needed, and a late script finds them already done. Re-run with main.js held 0.8 s: no box or slip row may go from visible to hidden. Unblocks E2.
+
+### Notes (not failures)
+
+- At rest the status block holds 130 px for one 20 px line, so at 390 there is a blank band of about 110 px between "Found in file 1 of 53 for SBIN0000001." and the slip. The longest state measured at 360 is three lines plus the button row, about 111 px, so `4 * line` reserves about 20 px more than any state uses. Sizing it to three lines would shrink the hole.
+- DESIGN.md says the widest glyph keeps 4 px from each border at 360 px. A "W" measures 3.6 px. Correct the sentence or the size.
+- Typing after a found result now blanks the status line until the eleventh character. The slip keeps the last answer, so nothing is lost, but the line no longer names which code the slip shows.
+- Round-1 notes still stand: the slip keeps the previous branch after an error or a code that is not found; at 1280 x 609 and 1024 x 600 the slip falls below the fold (top at 754 and 731 px); ZZZZ0000001 offers no nearest codes; the 404's screenshot shows a "Look up" button that cannot be pressed; LOOKS.md still lists ifsc-mcp as `status: planned`; the headline weight is waiting on Sam.

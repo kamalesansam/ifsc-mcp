@@ -274,9 +274,13 @@ figcaption {
   animation: print var(--dur-fade) var(--ease-standard) both;
 }
 
-/* On first view the rows wait for the stamp: 11 boxes at 100 ms, then the print. */
-.slip.first-print .slip-row {
-  animation-delay: 1.15s;
+/*
+  The first view, in CSS so it runs from the first frame whenever the script arrives: each box's
+  character appears 100 ms after the last, then the slip prints at 1.15 s. A lookup adds .printed,
+  which ends it. Reduced motion turns both off in base.css, so everything shows at once.
+*/
+.slip:not(.printed) .slip-row {
+  animation: print var(--dur-fade) var(--ease-standard) 1.15s both;
 }
 
 @keyframes print {
@@ -420,7 +424,57 @@ figcaption {
   padding-block: var(--s5) var(--s6);
 }
 
-/* The stamp: characters appear box by box on first view (DESIGN.md section 10). */
-.box.unstamped {
-  color: transparent;
+/* The stamp: on first view each box keeps its character hidden until its turn (DESIGN.md section 10). */
+.box {
+  animation: stamp 0s linear both;
+}
+
+.box:nth-of-type(1) {
+  animation-delay: 100ms;
+}
+
+.box:nth-of-type(2) {
+  animation-delay: 200ms;
+}
+
+.box:nth-of-type(3) {
+  animation-delay: 300ms;
+}
+
+.box:nth-of-type(4) {
+  animation-delay: 400ms;
+}
+
+.box:nth-of-type(5) {
+  animation-delay: 500ms;
+}
+
+.box:nth-of-type(6) {
+  animation-delay: 600ms;
+}
+
+.box:nth-of-type(7) {
+  animation-delay: 700ms;
+}
+
+.box:nth-of-type(8) {
+  animation-delay: 800ms;
+}
+
+.box:nth-of-type(9) {
+  animation-delay: 900ms;
+}
+
+.box:nth-of-type(10) {
+  animation-delay: 1000ms;
+}
+
+.box:nth-of-type(11) {
+  animation-delay: 1100ms;
+}
+
+@keyframes stamp {
+  from {
+    color: transparent;
+  }
 }

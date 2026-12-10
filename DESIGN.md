@@ -48,7 +48,7 @@ Scale (slope = (max - min) / 890, intercept = min - slope * 390):
 | `--fs-h2` | 30 | 44 | `clamp(1.875rem, 1.492rem + 1.573vw, 2.75rem)` |
 | `--fs-standfirst` | 19 | 22 | `clamp(1.1875rem, 1.105rem + 0.337vw, 1.375rem)` |
 | `--fs-prose` | 17 | 18 | `clamp(1.0625rem, 1.035rem + 0.112vw, 1.125rem)` |
-| `--fs-box` | 16 | 28 | `clamp(1rem, 0.671rem + 1.348vw, 1.75rem)` (the widest glyph keeps 4 px from each border at 360 px) |
+| `--fs-box` | 16 | 28 | `clamp(1rem, 0.671rem + 1.348vw, 1.75rem)` (the widest glyph, W, keeps about 3.5 px from each border at 360 px) |
 | `--fs-label`, `--fs-small` | 14 | 14 | `0.875rem` |
 
 Element rules:
@@ -133,7 +133,7 @@ Tokens from `base.css`: `--ease-standard` and `--dur-press` 150 ms. Added here: 
 
 | Moment | Trigger | What moves | Reduced motion |
 | --- | --- | --- | --- |
-| The code is stamped in | first view | the featured code's characters appear box by box, 100 ms apart, 1.1 s in all | the code is there from the start |
+| The code is stamped in | first view, in CSS from the first frame | the featured code's characters appear box by box, 100 ms apart, 1.1 s in all | the code is there from the start |
 | The slip prints | after the stamp (its rows are hidden from the first frame and wait 1.15 s), and after each lookup | the slip's rows fade in from 4 px below, 400 ms | a cut |
 | Button press | hover, press | the primary button lifts 1 px, presses to 0.98 | none |
 

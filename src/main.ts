@@ -60,8 +60,10 @@ function drawBoxes(): void {
 }
 
 function print(): void {
+  // The first view's print is CSS from the first frame; later prints replay it without the delay.
+  slipFigure.classList.add("printed");
   if (reduced.matches) return;
-  slipFigure.classList.remove("printing", "first-print");
+  slipFigure.classList.remove("printing");
   void slipFigure.offsetWidth;
   slipFigure.classList.add("printing");
 }
@@ -91,7 +93,11 @@ function show(trace: Trace, owner: string | null, chunkRows: number): void {
     );
 }
 
+// Only the latest lookup may draw: a slow answer to an earlier code is dropped.
+let latest = 0;
+
 async function lookUp(code: string): Promise<void> {
+  const call = ++latest;
   input.value = code;
   drawBoxes();
   pending++;
@@ -100,15 +106,17 @@ async function lookUp(code: string): Promise<void> {
   try {
     const trace = await traceLookup(source, code);
     const index = await source.index();
+    if (call !== latest) return;
     const owner = trace.bankCode ? (findBank(index, trace.bankCode)?.name ?? null) : null;
     show(trace, owner, index.chunkRows);
   } catch {
+    if (call !== latest) return;
     say("Could not load the branch list.");
     offer("", [["Try again", () => void lookUp(code)]]);
   } finally {
     pending--;
     clearTimeout(slow);
-    slipFigure.classList.remove("loading");
+    if (call === latest) slipFigure.classList.remove("loading");
   }
 }
 
@@ -148,14 +156,3 @@ more.addEventListener("click", () => {
     ? "Show the largest twelve"
     : `Show all ${int.format(document.querySelectorAll(".reg-row").length)} banks`;
 });
-
-/** The first view: the featured code is stamped into the boxes, then the slip prints. */
-function stamp(): void {
-  // A script that arrives after the page has been on screen for a while leaves it as it is.
-  if (reduced.matches || performance.now() > 1500) return;
-  boxes.forEach((box) => box.classList.add("unstamped"));
-  // The slip's rows are hidden in the same frame and print after the last box (CSS animation-delay).
-  slipFigure.classList.add("printing", "first-print");
-  boxes.forEach((box, i) => setTimeout(() => box.classList.remove("unstamped"), 100 * (i + 1)));
-}
-stamp();
