@@ -38,11 +38,11 @@ export async function siteSlots(source: DataSource): Promise<Record<string, stri
     "boxes-zero": boxes.slice(4, 5).join(""),
     "boxes-branch": boxes.slice(5).join(""),
     "slip-rows": slipRows(data, owner),
-    steps: steps(trace),
+    steps: steps(trace, index.chunkRows),
     asked: asked(FEATURED),
     answered: answered(trace),
     "register-rows": registerRows(index),
-    "status-found": `Found in file ${int.format((trace.chunkIndex ?? 0) + 1)} of ${int.format(trace.bank?.chunks.length ?? 0)} for ${parsed.bank}.`,
+    "status-found": `Found in file ${int.format((trace.chunkIndex ?? 0) + 1)} of ${int.format(trace.bank?.chunks.length ?? 0)} for ${parsed.ifsc}.`,
   };
 }
 

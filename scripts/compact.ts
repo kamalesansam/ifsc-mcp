@@ -118,7 +118,7 @@ export function reconcile(banks: CompactBank[], listed: Set<string>): void {
     throw new Error(`The by-bank files hold ${seen} codes and the release's list ${listed.size}`);
 }
 
-export function makeIndex(release: Release, banks: CompactBank[]): DatasetIndex {
+export function makeIndex(release: Release, banks: CompactBank[], chunkRows: number): DatasetIndex {
   const entries = banks.map((b) => b.entry).toSorted((a, b) => (a.code < b.code ? -1 : 1));
   const stats = { runByOtherBank: 0, unnamedBranches: 0, unnamedBanks: 0 };
   for (const { entry, chunks } of banks) {
@@ -131,5 +131,11 @@ export function makeIndex(release: Release, banks: CompactBank[]): DatasetIndex 
       }
     }
   }
-  return { release, branches: entries.reduce((n, b) => n + b.branches, 0), stats, banks: entries };
+  return {
+    release,
+    branches: entries.reduce((n, b) => n + b.branches, 0),
+    chunkRows,
+    stats,
+    banks: entries,
+  };
 }

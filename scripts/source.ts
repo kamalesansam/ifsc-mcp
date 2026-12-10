@@ -21,4 +21,4 @@ export const ASSETS = {
 } as const;
 
 /** Rows per chunk file. A lookup reads the index and one chunk. */
-export const CHUNK_ROWS = 1000;
+export const CHUNK_ROWS = 500;

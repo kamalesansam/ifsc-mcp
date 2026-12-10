@@ -48,7 +48,7 @@ Scale (slope = (max - min) / 890, intercept = min - slope * 390):
 | `--fs-h2` | 30 | 44 | `clamp(1.875rem, 1.492rem + 1.573vw, 2.75rem)` |
 | `--fs-standfirst` | 19 | 22 | `clamp(1.1875rem, 1.105rem + 0.337vw, 1.375rem)` |
 | `--fs-prose` | 17 | 18 | `clamp(1.0625rem, 1.035rem + 0.112vw, 1.125rem)` |
-| `--fs-box` | 22 | 28 | `clamp(1.375rem, 1.211rem + 0.674vw, 1.75rem)` |
+| `--fs-box` | 16 | 28 | `clamp(1rem, 0.671rem + 1.348vw, 1.75rem)` (the widest glyph keeps 4 px from each border at 360 px) |
 | `--fs-label`, `--fs-small` | 14 | 14 | `0.875rem` |
 
 Element rules:
@@ -70,9 +70,10 @@ Loading: the three files are self-hosted and `font-display: swap`. Fallbacks fro
 - **Focus ring:** 2 px of the accent at a 2 px offset. On the dark band, two-tone: an inner ring in the band's text colour.
 - **Primary button:** accent fill, `--on-accent` text, Atkinson 600 16 px, 48 px tall, square, on the paper only. Hover lifts 1 px, press scales to 0.98, 150 ms.
 - **Text button:** Atkinson 600 16 px, no fill, underline at a 3 px offset on hover and focus, 44 px hit area.
-- **The boxes:** eleven boxes in three groups, 4, 1 and 6, with `--group-gap` between groups and `--box-gap` inside one. Each box has a 1 px ink border and holds one character in Atkinson 600. The fifth box is drawn with a dashed border and shows a faint zero when empty, because it only takes a zero. Under each group a 14 px caption: "Bank", "Zero", "Branch". The boxes are elements, never a background. One real text input lies over them with transparent text, so typing, pasting and the phone keyboard all work; the box for the next character carries a 2 px ink underline. A long paste never widens the boxes: only the first eleven characters are drawn, and the sentence under the boxes says how many were pasted.
+- **The boxes:** eleven boxes in three groups, 4, 1 and 6, with `--group-gap` between groups and `--box-gap` inside one. Each box has a 1 px ink border and holds one character in Atkinson 600. The fifth box is drawn with a dashed border, and its caption says "Zero", because it only takes a zero. Under each group a 14 px caption: "Bank", "Zero", "Branch". The boxes are elements, never a background. One real text input lies over them with transparent text, so typing, pasting and the phone keyboard all work; the box for the next character carries a 2 px ink underline. A long paste never widens the boxes: only the first eleven characters are drawn, and the sentence under the boxes says how many were pasted.
 - **Validation line:** under the boxes, Atkinson 14 px, a 600 lead word, then the tool's own sentence ("Not yet. An IFSC has 11 characters. This one has 9."). Shown on submit, or once eleven characters are in. The border of the boxes does not change colour.
 - **The slip:** a `dl` with hairline rows in ink, terms in 14 px 600, values in prose size. Values from the data are shown in capitals as the dataset has them and carry `data-quoted`. When the bank that runs the branch is not the bank whose code it uses, a row "Code belongs to" says so.
+- **Status line:** under the buttons, held at the height of its longest state (four lines and a row of text buttons), so an answer never moves the slip.
 - **Skeleton:** each slip value keeps its row and shows a bar of `--skeleton` the width of a typical value while the chunk loads.
 - **Error line:** one sentence and one text button ("Could not load the branch list. Try again."), the code kept in the boxes.
 - **Asked and Answered:** on the dark band, two labelled lists (`dl`), never a terminal or a code window, no monospace. Asked: the method, the tool and its argument. Answered: each field of the reply.
@@ -133,7 +134,7 @@ Tokens from `base.css`: `--ease-standard` and `--dur-press` 150 ms. Added here: 
 | Moment | Trigger | What moves | Reduced motion |
 | --- | --- | --- | --- |
 | The code is stamped in | first view | the featured code's characters appear box by box, 100 ms apart, 1.1 s in all | the code is there from the start |
-| The slip prints | after the stamp, and after each lookup | the slip's rows fade in from 4 px below, 400 ms | a cut |
+| The slip prints | after the stamp (its rows are hidden from the first frame and wait 1.15 s), and after each lookup | the slip's rows fade in from 4 px below, 400 ms | a cut |
 | Button press | hover, press | the primary button lifts 1 px, presses to 0.98 | none |
 
 Nothing else moves.

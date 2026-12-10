@@ -59,7 +59,7 @@ for (const entry of readTar(archive)) {
 }
 reconcile(banks, expandList(list));
 
-const index = makeIndex({ ...RELEASE, sha256: ASSETS.byBank.sha256 }, banks);
+const index = makeIndex({ ...RELEASE, sha256: ASSETS.byBank.sha256 }, banks, CHUNK_ROWS);
 await rm(OUT, { recursive: true, force: true });
 for (const bank of banks) {
   await mkdir(`${OUT}/${bank.entry.code}`, { recursive: true });

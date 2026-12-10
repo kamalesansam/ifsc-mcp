@@ -47,7 +47,7 @@ export function slipRows(branch: Branch, codeOwner: string | null): string {
 }
 
 /** The four steps, written for one lookup. */
-export function steps(trace: Trace): string {
+export function steps(trace: Trace, chunkRows: number): string {
   const items: [string, string][] = [];
   const clean =
     trace.typed === trace.normalised
@@ -87,7 +87,7 @@ export function steps(trace: Trace): string {
         "Find the file.",
         (trace.chunkIndex ?? -1) < 0
           ? `The index lists ${num(bank.branches)} branches under ${quoted(bank.code)}. The first of them sorts after ${quoted(trace.branchPart ?? "")}, so no file can hold it.`
-          : `The index lists ${num(bank.branches)} ${bank.branches === 1 ? "branch" : "branches"} under ${quoted(bank.code)} in ${num(files)} ${files === 1 ? "file" : "files"} of up to ${num(1000)}, sorted by code. ${quoted(trace.branchPart ?? "")} falls in file ${num(fileNo)}.`,
+          : `The index lists ${num(bank.branches)} ${bank.branches === 1 ? "branch" : "branches"} under ${quoted(bank.code)} in ${num(files)} ${files === 1 ? "file" : "files"} of up to ${num(chunkRows)}, sorted by code. ${quoted(trace.branchPart ?? "")} falls in file ${num(fileNo)}.`,
       ],
       [
         "Find the row.",

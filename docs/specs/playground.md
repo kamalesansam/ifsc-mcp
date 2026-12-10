@@ -9,7 +9,7 @@ A visitor sees what the MCP server does by using it: a real code fills the eleve
 At rest, top to bottom, one column 358 px wide:
 
 1. Header row: "ifsc-mcp" on the left, the text button "Source on GitHub" on the right.
-2. h1 on three lines, the standfirst under it.
+2. h1 on two lines, the standfirst under it.
 3. The form: the label "IFSC", eleven boxes in groups of 4, 1 and 6, captions under the groups, the hint sentence, then the primary button "Look up" and the text button "Try another code" on one row. The status line under them.
 4. The slip: a small caption "Printed from release v2.0.62", then eleven rows of term and value with hairlines between.
 5. The dark band: h2, one paragraph, four numbered steps written from the visitor's last lookup, then the two lists, Asked and Answered.
@@ -38,7 +38,7 @@ Form: label "IFSC". Captions "Bank", "Zero", "Branch". Hint: "Four letters for t
 
 Status line:
 
-- After a lookup that found a branch: "Found in file N of M for CODE. The tool read X KB." (N, M, X from the lookup.)
+- After a lookup that found a branch: "Found in file N of M for CODE." with the full code (N and M from the lookup).
 - While loading: "Reading the branch list."
 - After 8 s of loading: "Still reading the branch list. The connection is slow."
 - Load failure: "Could not load the branch list." with the text button "Try again".
@@ -54,8 +54,8 @@ Steps (written for the visitor's last lookup; shown for SBIN0000001 here):
 
 1. "Clean it up." "SBIN0000001 needs no change." or "“sbin 0000 001” becomes SBIN0000001: spaces dropped, letters in capitals."
 2. "Split it." "Bank SBIN, then the zero, then branch 000001."
-3. "Find the file." "The index lists 26,498 branches under SBIN in 27 files of up to 1,000, sorted by code. 000001 falls in file 1."
-4. "Find the row." "A binary search over that file's 1,000 rows finds it in at most 10 steps."
+3. "Find the file." "The index lists 26,498 branches under SBIN in 53 files of up to 500, sorted by code. 000001 falls in file 1."
+4. "Find the row." "A binary search over that file's 500 rows finds it in at most 9 steps."
 
 For a code that breaks a rule, step 2 says the rule, and steps 3 and 4 say "Nothing to look up." For a code whose bank is not in the dataset, step 3 says "No bank uses the code ZZZZ, so there is no file to read." and step 4 "Nothing to look up."
 
@@ -108,7 +108,7 @@ Input: one string, at most 64 characters read (the tool's limit), normalised by 
 
 ## Budget
 
-JS: 40 KB gzipped on first view at most (the tools, zod and the page code). Data: the index (5 KB gzipped) and one bank file (up to 40 KB gzipped) per lookup, fetched on the first lookup. Fonts: 49,004 bytes. Images: none on the page.
+JS: 40 KB gzipped on first view at most (the tools, zod and the page code). Data: the index (about 6 KB gzipped) and one bank file of up to 500 rows (under 40 KB gzipped) per lookup, fetched on the first lookup. Fonts: 49,004 bytes. Images: none on the page.
 
 ## Acceptance criteria
 
@@ -128,6 +128,8 @@ Branch search, the sync and its passbook, `npx`, a dark theme.
 
 ## Decisions taken
 
+- The status line no longer gives the kilobytes read: what crosses the wire depends on the server's compression, which the page cannot see in every browser. Decided in round 1.
+- Bank files hold 500 rows, so every file stays under the 40 KB budget (round 1 measured 118 of 410 files of 1,000 rows over it).
 - One real input over the boxes, so the phone keyboard, paste and autofill work as they do in any field.
 - The featured answer, the steps and the register are written into the HTML by the build, so the first view needs no data request.
 - A bank's name is the name most of its branches carry; where none carries a name the page says "Not named in this release".

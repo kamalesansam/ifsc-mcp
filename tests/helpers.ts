@@ -28,7 +28,7 @@ export function fixtureBanks(chunkRows = 2): CompactBank[] {
 }
 
 export function memorySource(banks = fixtureBanks()): DataSource & { reads: string[] } {
-  const index: DatasetIndex = makeIndex(release, banks);
+  const index: DatasetIndex = makeIndex(release, banks, 2);
   const reads: string[] = [];
   return {
     reads,
@@ -49,5 +49,5 @@ export function writeDataDir(dir: string, banks = fixtureBanks()): void {
       writeFileSync(join(dir, bank.entry.code, `${n}.json`), JSON.stringify(chunk)),
     );
   }
-  writeFileSync(join(dir, "index.json"), JSON.stringify(makeIndex(release, banks)));
+  writeFileSync(join(dir, "index.json"), JSON.stringify(makeIndex(release, banks, 2)));
 }

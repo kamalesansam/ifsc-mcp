@@ -24,7 +24,7 @@ Every bank transfer in India names the receiving branch by its IFSC, an eleven-c
 | Branch codes | 183,214 under 260 bank codes | `public/data/index.json`, written by `npm run data` from release v2.0.62 |
 | Branches that use another bank's code | 2,199 | the same index, `stats.runByOtherBank` |
 | Branches with no bank name in the release | 1,035 under 19 bank codes | `stats.unnamedBranches`, `stats.unnamedBanks` |
-| Files a lookup reads | the index (23,469 bytes, 5,217 gzipped) and one bank file of at most 1,000 rows (the largest, 128,149 bytes, 34,160 gzipped) | measured on the build output |
+| Files a lookup reads | the index (25,104 bytes, 5,909 gzipped) and one bank file of at most 500 rows (the largest, 111,873 bytes; the largest gzipped, 32,025 bytes) | measured on the build output, gzip level 6 |
 | Page script on first view | 28.8 KB gzipped | `vite build` |
 | Lighthouse mobile performance | 100 (largest paint 0.8 s) | Lighthouse 13 on the local build, 2026-12-10 |
 
@@ -35,14 +35,14 @@ The co-operative banks are the surprise in the data. Many small co-operative ban
 ```mermaid
 flowchart LR
   A[razorpay/ifsc release v2.0.62] -->|SHA-256 check| B[scripts/build-data.ts]
-  B -->|every row checked,<br>codes reconciled with IFSC.json| C[public/data<br>index.json + 410 bank files]
+  B -->|every row checked,<br>codes reconciled with IFSC.json| C[public/data<br>index.json + 586 bank files]
   C --> D[src/server.ts<br>MCP over stdio]
   C --> E[The page<br>same handlers, fetch]
   F[src/core/tools.ts] --> D
   F --> E
 ```
 
-- **The dataset.** The release ships one JSON file per bank code (84 MB unpacked). The build sorts each bank's branches by code and writes them in files of up to 1,000 rows, with an index of banks, their counts and the first code of each file. A lookup reads the index, picks the file by binary search over those first codes, and finds the row by binary search inside it: one small file per lookup, in the server and in the browser alike.
+- **The dataset.** The release ships one JSON file per bank code (84 MB unpacked). The build sorts each bank's branches by code and writes them in files of up to 500 rows, with an index of banks, their counts and the first code of each file. A lookup reads the index, picks the file by binary search over those first codes, and finds the row by binary search inside it: one small file per lookup, in the server and in the browser alike.
 - **Checks on the data.** Every code must be well formed, filed under its own bank, and say the same code inside its row. The codes of all files together must equal the release's own `IFSC.json` list, both ways. The build stops on any failure. Some upstream values are numbers where text is expected (one phone number, written without quotes) and are kept as text; a few rows carry duplicate lower-case `upi` or `imps` keys, and the upper-case ones are read.
 - **The bank's name.** A bank code is named after the name most of its branches carry, since co-operative banks share codes with their sponsor bank. Where the release names no bank at all, the tools return `null` and the page says "Not named in this release" rather than guess.
 - **The tools.** `src/core/tools.ts` holds each tool's title, description, zod input schema and handler. The server registers them with the MCP TypeScript SDK v2 (`src/mcp.ts`), and the page calls the same handlers through `callTool`, which validates arguments with the same schema.

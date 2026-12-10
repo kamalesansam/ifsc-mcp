@@ -163,11 +163,6 @@ figcaption {
   grid-column: 13;
 }
 
-.box.zero-hint::after {
-  content: "0";
-  opacity: 0.35;
-}
-
 .box.next {
   border-block-end-width: var(--ring);
 }
@@ -217,10 +212,12 @@ figcaption {
   padding-block-start: var(--s1);
 }
 
+/* Held at its longest state, a sentence of up to four lines and a row of text buttons, so no answer moves the slip. */
 .status {
   display: grid;
+  align-content: start;
   gap: var(--s1);
-  min-block-size: calc(2 * var(--lh-ui) * 1em);
+  min-block-size: calc(4 * var(--lh-ui) * 1em + var(--s1) + var(--hit));
 }
 
 .status-actions {
@@ -275,6 +272,11 @@ figcaption {
 
 .slip.printing .slip-row {
   animation: print var(--dur-fade) var(--ease-standard) both;
+}
+
+/* On first view the rows wait for the stamp: 11 boxes at 100 ms, then the print. */
+.slip.first-print .slip-row {
+  animation-delay: 1.15s;
 }
 
 @keyframes print {

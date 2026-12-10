@@ -32,6 +32,8 @@ export interface DatasetStats {
 export interface DatasetIndex {
   release: Release;
   branches: number;
+  /** The most rows a bank file holds. */
+  chunkRows: number;
   stats: DatasetStats;
   banks: BankEntry[];
 }

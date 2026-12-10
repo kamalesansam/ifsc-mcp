@@ -36,12 +36,9 @@ function say(text: string, lead?: string): void {
 }
 
 function offer(label: string, buttons: [string, () => void][]): void {
+  // The label ends the sentence, so the buttons get a row of their own at every width.
+  if (label) statusText.append(` ${label}`);
   statusActions.replaceChildren();
-  if (label) {
-    const span = document.createElement("span");
-    span.textContent = label;
-    statusActions.append(span);
-  }
   for (const [text, run] of buttons) {
     const b = document.createElement("button");
     b.type = "button";
@@ -58,20 +55,19 @@ function drawBoxes(): void {
   const code = normalise(input.value).slice(0, IFSC_LENGTH);
   boxes.forEach((box, i) => {
     box.textContent = code.charAt(i);
-    box.classList.toggle("zero-hint", i === 4 && code.length <= 4);
     box.classList.toggle("next", document.activeElement === input && i === code.length);
   });
 }
 
 function print(): void {
   if (reduced.matches) return;
-  slipFigure.classList.remove("printing");
+  slipFigure.classList.remove("printing", "first-print");
   void slipFigure.offsetWidth;
   slipFigure.classList.add("printing");
 }
 
-function show(trace: Trace, owner: string | null): void {
-  stepsList.innerHTML = steps(trace);
+function show(trace: Trace, owner: string | null, chunkRows: number): void {
+  stepsList.innerHTML = steps(trace, chunkRows);
   askedList.innerHTML = asked(trace.typed);
   answeredList.innerHTML = answered(trace);
   const { result } = trace;
@@ -79,7 +75,7 @@ function show(trace: Trace, owner: string | null): void {
     slip.innerHTML = slipRows(result.data as unknown as Parameters<typeof slipRows>[0], owner);
     print();
     say(
-      `Found in file ${int.format((trace.chunkIndex ?? 0) + 1)} of ${int.format(trace.bank?.chunks.length ?? 0)} for ${trace.bankCode ?? ""}.`,
+      `Found in file ${int.format((trace.chunkIndex ?? 0) + 1)} of ${int.format(trace.bank?.chunks.length ?? 0)} for ${trace.normalised}.`,
     );
     return;
   }
@@ -103,10 +99,9 @@ async function lookUp(code: string): Promise<void> {
   say("Reading the branch list.");
   try {
     const trace = await traceLookup(source, code);
-    const owner = trace.bankCode
-      ? (findBank(await source.index(), trace.bankCode)?.name ?? null)
-      : null;
-    show(trace, owner);
+    const index = await source.index();
+    const owner = trace.bankCode ? (findBank(index, trace.bankCode)?.name ?? null) : null;
+    show(trace, owner, index.chunkRows);
   } catch {
     say("Could not load the branch list.");
     offer("", [["Try again", () => void lookUp(code)]]);
@@ -119,6 +114,12 @@ async function lookUp(code: string): Promise<void> {
 
 form.addEventListener("submit", (event) => {
   event.preventDefault();
+  const typed = normalise(input.value);
+  // The tool reads at most 64 characters, so a longer paste is answered here with its true length.
+  if (typed.length > IFSC_LENGTH) {
+    say(`An IFSC has 11 characters. This one has ${int.format(typed.length)}.`, "Not yet.");
+    return;
+  }
   void lookUp(input.value);
 });
 
@@ -128,6 +129,7 @@ input.addEventListener("input", () => {
   if (typed.length > IFSC_LENGTH)
     say(`Only the first eleven characters fit. You pasted ${int.format(typed.length)}.`);
   else if (typed.length === IFSC_LENGTH) void lookUp(input.value);
+  else say("");
 });
 input.addEventListener("focus", drawBoxes);
 input.addEventListener("blur", drawBoxes);
@@ -149,9 +151,11 @@ more.addEventListener("click", () => {
 
 /** The first view: the featured code is stamped into the boxes, then the slip prints. */
 function stamp(): void {
-  if (reduced.matches) return;
+  // A script that arrives after the page has been on screen for a while leaves it as it is.
+  if (reduced.matches || performance.now() > 1500) return;
   boxes.forEach((box) => box.classList.add("unstamped"));
+  // The slip's rows are hidden in the same frame and print after the last box (CSS animation-delay).
+  slipFigure.classList.add("printing", "first-print");
   boxes.forEach((box, i) => setTimeout(() => box.classList.remove("unstamped"), 100 * (i + 1)));
-  setTimeout(print, 100 * boxes.length + 50);
 }
 stamp();
