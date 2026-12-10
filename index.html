@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ifsc-mcp: the branch behind every IFSC code</title>
+    <meta name="description" content="An MCP server that tells an AI assistant which bank branch an IFSC belongs to. Try the same three tools in your browser on {{branches}} branch codes." />
+    <meta property="og:title" content="ifsc-mcp: the branch behind every IFSC code" />
+    <meta property="og:description" content="An MCP server for Indian bank branch lookups by IFSC, running in your browser on release {{release}} of the open dataset." />
+    <meta property="og:image" content="https://kamalesansam.github.io/ifsc-mcp/og.png" />
+    <meta property="og:url" content="https://kamalesansam.github.io/ifsc-mcp/" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#ebf0e7" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="stylesheet" href="/src/styles/page.css" />
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body class="on-page">
+    <header class="top">
+      <div class="col top-row">
+        <a class="wordmark" href="./">ifsc-mcp</a>
+        <a class="textbtn" href="https://github.com/kamalesansam/ifsc-mcp">Source on GitHub</a>
+      </div>
+    </header>
+    <main>
+      <section class="col hero" aria-labelledby="title">
+        <h1 id="title">The branch behind every IFSC code.</h1>
+        <p class="standfirst">An MCP server that tells an AI assistant which bank branch a code belongs to. The same three tools answer here, in your browser, from <span class="num">{{branches}}</span> branch codes.</p>
+        <form class="form" id="form" novalidate>
+          <label class="label" for="code">IFSC</label>
+          <div class="boxes" id="boxes">
+            <input id="code" name="ifsc" type="text" value="{{featured}}" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="hint status" />
+            {{boxes-bank}}{{boxes-zero}}{{boxes-branch}}
+            <span class="cap cap-bank" aria-hidden="true">Bank</span>
+            <span class="cap cap-zero" aria-hidden="true">Zero</span>
+            <span class="cap cap-branch" aria-hidden="true">Branch</span>
+          </div>
+          <p class="hint" id="hint">Four letters for the bank, a zero kept for later use, six letters or digits for the branch.</p>
+          <div class="actions">
+            <button class="btn-primary" type="submit">Look up</button>
+            <button class="textbtn" type="button" id="another">Try another code</button>
+          </div>
+          <div class="status" id="status" role="status">
+            <p id="status-text">{{status-found}}</p>
+            <div class="status-actions" id="status-actions" hidden></div>
+          </div>
+        </form>
+        <figure class="slip" id="slip-figure">
+          <figcaption>Printed from release {{release}}</figcaption>
+          <dl class="slip-rows" id="slip">{{slip-rows}}</dl>
+        </figure>
+      </section>
+
+      <section class="band on-dark two-tone" aria-labelledby="ask-title">
+        <div class="col sect">
+          <h2 id="ask-title">What an assistant sees.</h2>
+          <p class="prose">An assistant does not read this page. It calls a tool and gets data back. Here is that exchange for the code above, answered by the handler the server runs.</p>
+          <ol class="steps" id="steps">{{steps}}</ol>
+          <div class="exchange">
+            <h3 class="label">Asked</h3>
+            <dl class="pairs" id="asked">{{asked}}</dl>
+            <h3 class="label">Answered</h3>
+            <dl class="pairs" id="answered">{{answered}}</dl>
+          </div>
+        </div>
+      </section>
+
+      <section class="col sect" aria-labelledby="reg-title">
+        <h2 id="reg-title">The register, bank by bank.</h2>
+        <p class="prose">The data is release {{release}} of the open IFSC list that Razorpay builds from RBI's files, published on {{release-date}}. It holds <span class="num">{{branches}}</span> branch codes under <span class="num">{{banks}}</span> bank codes.</p>
+        <p class="prose"><span class="num">{{run-by-other}}</span> branches use the code of a bank that does not run them. Most are co-operative banks that clear their payments through a larger bank, so their codes start with that bank's letters. The slip names both.</p>
+        <p class="prose"><span class="num">{{unnamed-branches}}</span> branches under <span class="num">{{unnamed-banks}}</span> bank codes carry no bank name in this release. The slip says so rather than guess.</p>
+        <ol class="register" id="register">{{register-rows}}</ol>
+        <div class="links">
+          <button class="textbtn" type="button" id="more" aria-controls="register" aria-expanded="false">Show all {{banks}} banks</button>
+        </div>
+        <p class="note">npm run data downloads the release, checks both files against their SHA-256, checks that the <span class="num">{{branches}}</span> codes match the release's own list, and writes these counts.</p>
+      </section>
+
+      <section class="col sect rule" aria-labelledby="why-title">
+        <h2 id="why-title">Why a tool, and not a guess.</h2>
+        <p class="prose">Indian bank payments name a branch by its IFSC. Ask a language model for the branch behind a code and it may answer from memory, with a branch that has moved, merged or never existed.</p>
+        <p class="prose">A tool answers from the published list, names the release it read, and says plainly when a code is not in it. An assistant can then pass on an answer someone can check.</p>
+      </section>
+
+      <section class="col sect rule" aria-labelledby="next-title">
+        <h2 id="next-title">Built in the open, one step at a time.</h2>
+        <ol class="roadmap">
+          <li>
+            <a href="https://github.com/kamalesansam/ifsc-mcp/issues/2">Look up a code</a>
+            <span class="state">Shipped</span>
+            <p>Three tools over stdio, and this page running them.</p>
+          </li>
+          <li>
+            <a href="https://github.com/kamalesansam/ifsc-mcp/issues/1">Search branches</a>
+            <span class="state">Next</span>
+            <p>Find branches by bank, state and city, page by page.</p>
+          </li>
+          <li>
+            <a href="https://github.com/kamalesansam/ifsc-mcp/issues/4">Weekly sync</a>
+            <span class="state">Planned</span>
+            <p>Check each new release, retry, verify, and propose the changes for review.</p>
+          </li>
+          <li>
+            <a href="https://github.com/kamalesansam/ifsc-mcp/issues/3">Run it with npx</a>
+            <span class="state">Planned</span>
+            <p>Start the server from any folder with one command.</p>
+          </li>
+          <li>
+            <a href="https://github.com/kamalesansam/ifsc-mcp/issues/5">Contract tests</a>
+            <span class="state">Planned</span>
+            <p>Replay recorded sessions, so no reply changes unnoticed.</p>
+          </li>
+        </ol>
+        <p class="prose">The source, the tests and the dataset build are public.</p>
+        <div class="links">
+          <a class="btn-primary" href="https://github.com/kamalesansam/ifsc-mcp">Open the source on GitHub</a>
+          <a class="textbtn" href="https://github.com/kamalesansam/ifsc-mcp#readme">Read the case study</a>
+        </div>
+      </section>
+    </main>
+    <footer class="col foot rule">
+      <p>A project by Sam Kamalesan.</p>
+      <div class="links wrap">
+        <a class="textbtn" href="https://github.com/razorpay/ifsc">Data: razorpay/ifsc, MIT</a>
+        <a class="textbtn" href="https://github.com/kamalesansam/ifsc-mcp/blob/main/LICENSE">Code: MIT</a>
+        <a class="textbtn" href="https://openfontlicense.org/">Fonts: SIL Open Font License</a>
+      </div>
+    </footer>
+  </body>
+</html>
