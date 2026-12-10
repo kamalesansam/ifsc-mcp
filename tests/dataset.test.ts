@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { chunkFor, decodeSystems, encodeSystems, findBranch, nearestCodes } from "../src/core/dataset.ts";
+import {
+  chunkFor,
+  decodeSystems,
+  encodeSystems,
+  findBranch,
+  nearestCodes,
+} from "../src/core/dataset.ts";
 import { fixtureBanks, memorySource } from "./helpers.ts";
 
 describe("payment systems", () => {
@@ -31,7 +37,11 @@ describe("findBranch", () => {
 
   it("returns the bank that runs a branch, not only the bank whose code it uses", async () => {
     const branch = await findBranch(memorySource(), "HDFC", "CAACOB");
-    expect(branch).toMatchObject({ ifsc: "HDFC0CAACOB", bank_code: "HDFC", bank: "Akhand Anand Co.op Bank" });
+    expect(branch).toMatchObject({
+      ifsc: "HDFC0CAACOB",
+      bank_code: "HDFC",
+      bank: "Akhand Anand Co.op Bank",
+    });
   });
 
   it("finds nothing for an unknown bank or branch", async () => {
@@ -51,6 +61,10 @@ describe("nearestCodes", () => {
 
 describe("the index stats", () => {
   it("counts branches run by another bank and branches with no bank name", async () => {
-    expect((await memorySource().index()).stats).toEqual({ runByOtherBank: 1, unnamedBranches: 1, unnamedBanks: 1 });
+    expect((await memorySource().index()).stats).toEqual({
+      runByOtherBank: 1,
+      unnamedBranches: 1,
+      unnamedBanks: 1,
+    });
   });
 });

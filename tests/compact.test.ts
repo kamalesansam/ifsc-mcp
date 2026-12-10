@@ -5,8 +5,16 @@ import { fixture, fixtureBanks } from "./helpers.ts";
 describe("compactBank", () => {
   it("sorts rows by code and splits them into chunks", () => {
     const sbin = compactBank("SBIN", fixture["SBIN"] ?? {}, 2);
-    expect(sbin.entry).toMatchObject({ code: "SBIN", name: "State Bank of India", branches: 4, chunks: ["000001", "000003"] });
-    expect(sbin.chunks.map((c) => c.rows.map((r) => r[0]))).toEqual([["000001", "000002"], ["000003", "005181"]]);
+    expect(sbin.entry).toMatchObject({
+      code: "SBIN",
+      name: "State Bank of India",
+      branches: 4,
+      chunks: ["000001", "000003"],
+    });
+    expect(sbin.chunks.map((c) => c.rows.map((r) => r[0]))).toEqual([
+      ["000001", "000002"],
+      ["000003", "005181"],
+    ]);
   });
 
   it("names a code after the bank most of its rows belong to", () => {
@@ -44,7 +52,14 @@ describe("reconcile", () => {
   });
 
   it("fails on a code missing from either side", () => {
-    expect(() => reconcile(fixtureBanks(), expandList({ SBIN: [1, 2, 3], HDFC: [1, 2, "CAACOB"], TNGB: [1] }))).toThrow(/SBIN0005181/);
-    expect(() => reconcile(fixtureBanks(), expandList({ SBIN: [1, 2, 3, 5181, 9], HDFC: [1, 2, "CAACOB"], TNGB: [1] }))).toThrow(/8 codes and the release's list 9/);
+    expect(() =>
+      reconcile(fixtureBanks(), expandList({ SBIN: [1, 2, 3], HDFC: [1, 2, "CAACOB"], TNGB: [1] })),
+    ).toThrow(/SBIN0005181/);
+    expect(() =>
+      reconcile(
+        fixtureBanks(),
+        expandList({ SBIN: [1, 2, 3, 5181, 9], HDFC: [1, 2, "CAACOB"], TNGB: [1] }),
+      ),
+    ).toThrow(/8 codes and the release's list 9/);
   });
 });

@@ -7,7 +7,8 @@ import type { Chunk, DatasetIndex, DataSource } from "./core/dataset.ts";
 export function fileSource(dir: string): DataSource {
   let index: Promise<DatasetIndex> | undefined;
   const chunks = new Map<string, Promise<Chunk>>();
-  const read = async <T>(path: string): Promise<T> => JSON.parse(await readFile(join(dir, path), "utf8")) as T;
+  const read = async <T>(path: string): Promise<T> =>
+    JSON.parse(await readFile(join(dir, path), "utf8")) as T;
   return {
     index: () => (index ??= read<DatasetIndex>("index.json")),
     chunk: (bank, n) => {

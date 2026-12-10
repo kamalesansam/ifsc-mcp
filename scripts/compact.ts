@@ -29,13 +29,18 @@ export interface CompactBank {
 }
 
 // A few upstream values are numbers (a MICR or a phone number written without quotes).
-const text = (value: string | number | null | undefined): string => (value === null || value === undefined ? "" : String(value)).trim();
+const text = (value: string | number | null | undefined): string =>
+  (value === null || value === undefined ? "" : String(value)).trim();
 const optional = (value: string | number | null | undefined): string | null => {
   const t = text(value);
   return t === "" ? null : t;
 };
 
-export function compactBank(code: string, file: Record<string, UpstreamBranch>, chunkRows: number): CompactBank {
+export function compactBank(
+  code: string,
+  file: Record<string, UpstreamBranch>,
+  chunkRows: number,
+): CompactBank {
   const counts = new Map<string | null, number>();
   const parsed: { branchPart: string; b: UpstreamBranch }[] = [];
   for (const [key, b] of Object.entries(file)) {
@@ -58,19 +63,40 @@ export function compactBank(code: string, file: Record<string, UpstreamBranch>, 
     const rows: Row[] = parsed.slice(i, i + chunkRows).map(({ branchPart, b }) => {
       let n = names.indexOf(b.BANK);
       if (n === -1) n = names.push(b.BANK) - 1;
-      const systems = { upi: b.UPI === true, rtgs: b.RTGS === true, neft: b.NEFT === true, imps: b.IMPS === true };
-      return [branchPart, n, text(b.BRANCH), text(b.ADDRESS), text(b.CITY), text(b.DISTRICT), text(b.STATE), optional(b.MICR), optional(b.CONTACT), optional(b.SWIFT), encodeSystems(systems)];
+      const systems = {
+        upi: b.UPI === true,
+        rtgs: b.RTGS === true,
+        neft: b.NEFT === true,
+        imps: b.IMPS === true,
+      };
+      return [
+        branchPart,
+        n,
+        text(b.BRANCH),
+        text(b.ADDRESS),
+        text(b.CITY),
+        text(b.DISTRICT),
+        text(b.STATE),
+        optional(b.MICR),
+        optional(b.CONTACT),
+        optional(b.SWIFT),
+        encodeSystems(systems),
+      ];
     });
     chunks.push({ names, rows });
   }
-  return { entry: { code, name, branches: parsed.length, chunks: chunks.map((c) => c.rows[0]?.[0] ?? "") }, chunks };
+  return {
+    entry: { code, name, branches: parsed.length, chunks: chunks.map((c) => c.rows[0]?.[0] ?? "") },
+    chunks,
+  };
 }
 
 /** The release's own list of codes: bank code to branch parts, where all-digit parts may be numbers. */
 export function expandList(list: Record<string, (string | number)[]>): Set<string> {
   const codes = new Set<string>();
   for (const [bank, parts] of Object.entries(list)) {
-    for (const part of parts) codes.add(`${bank}0${typeof part === "number" ? String(part).padStart(6, "0") : part}`);
+    for (const part of parts)
+      codes.add(`${bank}0${typeof part === "number" ? String(part).padStart(6, "0") : part}`);
   }
   return codes;
 }
@@ -82,12 +108,14 @@ export function reconcile(banks: CompactBank[], listed: Set<string>): void {
     for (const chunk of chunks) {
       for (const row of chunk.rows) {
         const ifsc = `${entry.code}0${row[0]}`;
-        if (!listed.has(ifsc)) throw new Error(`${ifsc} is in the by-bank files but not in the release's list`);
+        if (!listed.has(ifsc))
+          throw new Error(`${ifsc} is in the by-bank files but not in the release's list`);
         seen++;
       }
     }
   }
-  if (seen !== listed.size) throw new Error(`The by-bank files hold ${seen} codes and the release's list ${listed.size}`);
+  if (seen !== listed.size)
+    throw new Error(`The by-bank files hold ${seen} codes and the release's list ${listed.size}`);
 }
 
 export function makeIndex(release: Release, banks: CompactBank[]): DatasetIndex {

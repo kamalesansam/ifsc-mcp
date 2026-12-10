@@ -15,7 +15,14 @@ writeDataDir(dir);
 const client = new Client({ name: "ifsc-mcp-test", version: "0.1.0" });
 
 beforeAll(async () => {
-  await client.connect(new StdioClientTransport({ command: process.execPath, args: ["src/server.ts"], env: { IFSC_DATA_DIR: dir }, stderr: "pipe" }));
+  await client.connect(
+    new StdioClientTransport({
+      command: process.execPath,
+      args: ["src/server.ts"],
+      env: { IFSC_DATA_DIR: dir },
+      stderr: "pipe",
+    }),
+  );
 }, 20_000);
 
 afterAll(async () => {
@@ -25,8 +32,15 @@ afterAll(async () => {
 describe("the stdio server", () => {
   it("lists the three tools with their input schemas", async () => {
     const { tools } = await client.listTools();
-    expect(tools.map((t) => t.name).toSorted()).toEqual(["list_banks", "lookup_ifsc", "validate_ifsc"]);
-    expect(tools.find((t) => t.name === "lookup_ifsc")?.inputSchema).toMatchObject({ type: "object", required: ["ifsc"] });
+    expect(tools.map((t) => t.name).toSorted()).toEqual([
+      "list_banks",
+      "lookup_ifsc",
+      "validate_ifsc",
+    ]);
+    expect(tools.find((t) => t.name === "lookup_ifsc")?.inputSchema).toMatchObject({
+      type: "object",
+      required: ["ifsc"],
+    });
   });
 
   it.each([

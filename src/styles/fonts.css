@@ -9,7 +9,8 @@
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url("@fontsource/libre-caslon-display/files/libre-caslon-display-latin-400-normal.woff2") format("woff2");
+  src: url("@fontsource/libre-caslon-display/files/libre-caslon-display-latin-400-normal.woff2")
+    format("woff2");
 }
 
 @font-face {
@@ -17,7 +18,8 @@
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url("@fontsource/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-400-normal.woff2") format("woff2");
+  src: url("@fontsource/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-400-normal.woff2")
+    format("woff2");
 }
 
 @font-face {
@@ -25,7 +27,8 @@
   font-style: normal;
   font-weight: 600;
   font-display: swap;
-  src: url("@fontsource/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-600-normal.woff2") format("woff2");
+  src: url("@fontsource/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-600-normal.woff2")
+    format("woff2");
 }
 
 @font-face {

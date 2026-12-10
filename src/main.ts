@@ -78,7 +78,9 @@ function show(trace: Trace, owner: string | null): void {
   if (result.error === undefined) {
     slip.innerHTML = slipRows(result.data as unknown as Parameters<typeof slipRows>[0], owner);
     print();
-    say(`Found in file ${int.format((trace.chunkIndex ?? 0) + 1)} of ${int.format(trace.bank?.chunks.length ?? 0)} for ${trace.bankCode ?? ""}.`);
+    say(
+      `Found in file ${int.format((trace.chunkIndex ?? 0) + 1)} of ${int.format(trace.bank?.chunks.length ?? 0)} for ${trace.bankCode ?? ""}.`,
+    );
     return;
   }
   if (trace.problem !== undefined) {
@@ -86,7 +88,11 @@ function show(trace: Trace, owner: string | null): void {
     return;
   }
   say(result.error);
-  if (trace.nearest.length) offer("Nearest codes:", trace.nearest.map((code) => [code, () => lookUp(code)]));
+  if (trace.nearest.length)
+    offer(
+      "Nearest codes:",
+      trace.nearest.map((code) => [code, () => lookUp(code)]),
+    );
 }
 
 async function lookUp(code: string): Promise<void> {
@@ -97,7 +103,9 @@ async function lookUp(code: string): Promise<void> {
   say("Reading the branch list.");
   try {
     const trace = await traceLookup(source, code);
-    const owner = trace.bankCode ? (findBank(await source.index(), trace.bankCode)?.name ?? null) : null;
+    const owner = trace.bankCode
+      ? (findBank(await source.index(), trace.bankCode)?.name ?? null)
+      : null;
     show(trace, owner);
   } catch {
     say("Could not load the branch list.");
@@ -117,7 +125,8 @@ form.addEventListener("submit", (event) => {
 input.addEventListener("input", () => {
   drawBoxes();
   const typed = normalise(input.value);
-  if (typed.length > IFSC_LENGTH) say(`Only the first eleven characters fit. You pasted ${int.format(typed.length)}.`);
+  if (typed.length > IFSC_LENGTH)
+    say(`Only the first eleven characters fit. You pasted ${int.format(typed.length)}.`);
   else if (typed.length === IFSC_LENGTH) void lookUp(input.value);
 });
 input.addEventListener("focus", drawBoxes);
@@ -133,7 +142,9 @@ more.addEventListener("click", () => {
   const open = more.getAttribute("aria-expanded") !== "true";
   for (const row of document.querySelectorAll<HTMLElement>("[data-more]")) row.hidden = !open;
   more.setAttribute("aria-expanded", String(open));
-  more.textContent = open ? "Show the largest twelve" : `Show all ${int.format(document.querySelectorAll(".reg-row").length)} banks`;
+  more.textContent = open
+    ? "Show the largest twelve"
+    : `Show all ${int.format(document.querySelectorAll(".reg-row").length)} banks`;
 });
 
 /** The first view: the featured code is stamped into the boxes, then the slip prints. */

@@ -13,12 +13,29 @@ export interface ToolResult {
 }
 
 const ifscInput = z.object({
-  ifsc: z.string().max(64).describe("The 11-character IFSC, for example SBIN0000001. Spaces and lower case are accepted."),
+  ifsc: z
+    .string()
+    .max(64)
+    .describe(
+      "The 11-character IFSC, for example SBIN0000001. Spaces and lower case are accepted.",
+    ),
 });
 
 const listInput = z.object({
-  query: z.string().max(64).optional().describe("Part of a bank's name or the start of its four-letter code. Leave out to list every bank."),
-  limit: z.number().int().min(1).max(300).optional().describe("How many banks to return, largest first. Defaults to 20."),
+  query: z
+    .string()
+    .max(64)
+    .optional()
+    .describe(
+      "Part of a bank's name or the start of its four-letter code. Leave out to list every bank.",
+    ),
+  limit: z
+    .number()
+    .int()
+    .min(1)
+    .max(300)
+    .optional()
+    .describe("How many banks to return, largest first. Defaults to 20."),
 });
 
 export type IfscInput = z.infer<typeof ifscInput>;
@@ -44,13 +61,31 @@ async function validate(source: DataSource, { ifsc }: IfscInput): Promise<ToolRe
   const index = await source.index();
   if (!parsed.ok) {
     return {
-      data: { ifsc: parsed.ifsc, valid_format: false, problem: describeProblem(parsed.problem), bank_code: null, bank_name: null, exists: false, release: index.release.tag },
+      data: {
+        ifsc: parsed.ifsc,
+        valid_format: false,
+        problem: describeProblem(parsed.problem),
+        bank_code: null,
+        bank_name: null,
+        exists: false,
+        release: index.release.tag,
+      },
     };
   }
   const bank = findBank(index, parsed.bank);
-  const exists = bank ? (await findBranch(source, parsed.bank, parsed.branch)) !== undefined : false;
+  const exists = bank
+    ? (await findBranch(source, parsed.bank, parsed.branch)) !== undefined
+    : false;
   return {
-    data: { ifsc: parsed.ifsc, valid_format: true, problem: null, bank_code: parsed.bank, bank_name: bank?.name ?? null, exists, release: index.release.tag },
+    data: {
+      ifsc: parsed.ifsc,
+      valid_format: true,
+      problem: null,
+      bank_code: parsed.bank,
+      bank_name: bank?.name ?? null,
+      exists,
+      release: index.release.tag,
+    },
   };
 }
 
@@ -58,7 +93,10 @@ async function listBanks(source: DataSource, { query, limit }: ListInput): Promi
   const index = await source.index();
   const q = query?.trim().toLowerCase() ?? "";
   const matches = index.banks
-    .filter((b) => q === "" || b.code.toLowerCase().startsWith(q) || (b.name ?? "").toLowerCase().includes(q))
+    .filter(
+      (b) =>
+        q === "" || b.code.toLowerCase().startsWith(q) || (b.name ?? "").toLowerCase().includes(q),
+    )
     .toSorted((a, b) => b.branches - a.branches || (a.code < b.code ? -1 : 1));
   return {
     data: {
@@ -66,7 +104,9 @@ async function listBanks(source: DataSource, { query, limit }: ListInput): Promi
       matching_banks: matches.length,
       total_banks: index.banks.length,
       total_branches: index.branches,
-      banks: matches.slice(0, limit ?? 20).map(({ code, name, branches }) => ({ code, name, branches })),
+      banks: matches
+        .slice(0, limit ?? 20)
+        .map(({ code, name, branches }) => ({ code, name, branches })),
     },
   };
 }
@@ -74,19 +114,22 @@ async function listBanks(source: DataSource, { query, limit }: ListInput): Promi
 export const tools = {
   lookup_ifsc: {
     title: "Look up an IFSC",
-    description: "Returns the bank branch behind an IFSC: the bank that runs it, branch name, address, city, district, state, MICR, contact, SWIFT and which payment systems it takes (UPI, RTGS, NEFT, IMPS).",
+    description:
+      "Returns the bank branch behind an IFSC: the bank that runs it, branch name, address, city, district, state, MICR, contact, SWIFT and which payment systems it takes (UPI, RTGS, NEFT, IMPS).",
     inputSchema: ifscInput,
     handler: lookup,
   },
   validate_ifsc: {
     title: "Check an IFSC",
-    description: "Says whether a string has the shape of an IFSC, which rule it breaks if not, whether its bank code is known, and whether the code exists in the dataset.",
+    description:
+      "Says whether a string has the shape of an IFSC, which rule it breaks if not, whether its bank code is known, and whether the code exists in the dataset.",
     inputSchema: ifscInput,
     handler: validate,
   },
   list_banks: {
     title: "List banks",
-    description: "Lists the banks in the dataset with their four-letter codes and branch counts, largest first, optionally filtered by name or code.",
+    description:
+      "Lists the banks in the dataset with their four-letter codes and branch counts, largest first, optionally filtered by name or code.",
     inputSchema: listInput,
     handler: listBanks,
   },
@@ -96,16 +139,32 @@ export type ToolName = keyof typeof tools;
 export const TOOL_NAMES = Object.keys(tools) as ToolName[];
 
 /** The tool result as an MCP server sends it: the data as text and as structuredContent. */
-export function toCallToolResult(result: ToolResult): { content: { type: "text"; text: string }[]; structuredContent?: Record<string, unknown>; isError?: boolean } {
-  if (result.error !== undefined) return { content: [{ type: "text", text: result.error }], isError: true };
-  return { content: [{ type: "text", text: JSON.stringify(result.data) }], structuredContent: result.data };
+export function toCallToolResult(result: ToolResult): {
+  content: { type: "text"; text: string }[];
+  structuredContent?: Record<string, unknown>;
+  isError?: boolean;
+} {
+  if (result.error !== undefined)
+    return { content: [{ type: "text", text: result.error }], isError: true };
+  return {
+    content: [{ type: "text", text: JSON.stringify(result.data) }],
+    structuredContent: result.data,
+  };
 }
 
 /** Validates arguments with the tool's schema and runs it, as the server does for a tools/call. */
-export async function callTool(source: DataSource, name: string, args: unknown): Promise<ToolResult> {
+export async function callTool(
+  source: DataSource,
+  name: string,
+  args: unknown,
+): Promise<ToolResult> {
   if (!(name in tools)) return { data: {}, error: `There is no tool called ${name}.` };
   const tool = tools[name as ToolName];
   const parsed = tool.inputSchema.safeParse(args ?? {});
-  if (!parsed.success) return { data: {}, error: `The arguments do not fit ${name}: ${parsed.error.issues.map((i) => i.message).join("; ")}.` };
+  if (!parsed.success)
+    return {
+      data: {},
+      error: `The arguments do not fit ${name}: ${parsed.error.issues.map((i) => i.message).join("; ")}.`,
+    };
   return (tool.handler as (s: DataSource, a: unknown) => Promise<ToolResult>)(source, parsed.data);
 }

@@ -17,7 +17,11 @@ export function siteSource(base: string, onSlow: () => void): DataSource {
     }
   };
   // A failed request is forgotten, so "Try again" asks again.
-  const remember = <T>(map: Map<string, Promise<T>>, key: string, load: () => Promise<T>): Promise<T> => {
+  const remember = <T>(
+    map: Map<string, Promise<T>>,
+    key: string,
+    load: () => Promise<T>,
+  ): Promise<T> => {
     let p = map.get(key);
     if (!p) {
       p = load();

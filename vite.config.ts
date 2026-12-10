@@ -23,9 +23,23 @@ function preloadVoice(): Plugin {
     transformIndexHtml: {
       order: "post",
       handler(_html, ctx) {
-        const file = Object.keys(ctx.bundle ?? {}).find((name) => /libre-caslon-display-latin-400-normal.*\.woff2$/.test(name));
+        const file = Object.keys(ctx.bundle ?? {}).find((name) =>
+          /libre-caslon-display-latin-400-normal.*\.woff2$/.test(name),
+        );
         if (!file) return [];
-        return [{ tag: "link", attrs: { rel: "preload", as: "font", type: "font/woff2", crossorigin: "", href: `/ifsc-mcp/${file}` }, injectTo: "head-prepend" }];
+        return [
+          {
+            tag: "link",
+            attrs: {
+              rel: "preload",
+              as: "font",
+              type: "font/woff2",
+              crossorigin: "",
+              href: `/ifsc-mcp/${file}`,
+            },
+            injectTo: "head-prepend",
+          },
+        ];
       },
     },
   };

@@ -13,11 +13,12 @@
     "serve": "node src/server.ts",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint",
-    "format": "oxfmt",
+    "format": "oxfmt src scripts tests vite.config.ts",
     "test": "vitest run",
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "format:check": "oxfmt --check src scripts tests vite.config.ts"
   },
   "dependencies": {
     "@fontsource/atkinson-hyperlegible-next": "^5.3.1",

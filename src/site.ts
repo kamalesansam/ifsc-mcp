@@ -15,12 +15,15 @@ export async function siteSlots(source: DataSource): Promise<Record<string, stri
   }
   const trace = await traceLookup(source, FEATURED);
   const parsed = parseIfsc(FEATURED);
-  if (!parsed.ok || trace.result.error !== undefined) throw new Error("The featured code must be found");
+  if (!parsed.ok || trace.result.error !== undefined)
+    throw new Error("The featured code must be found");
   const owner = findBank(index, parsed.bank)?.name ?? null;
   const data = trace.result.data as unknown as Parameters<typeof slipRows>[0];
   // The register's paragraphs say these in words; stop the build if the data stops saying them.
-  if (index.stats.runByOtherBank === 0) throw new Error("The register says some branches use another bank's code");
-  if (index.stats.unnamedBranches === 0) throw new Error("The register says some branches carry no bank name");
+  if (index.stats.runByOtherBank === 0)
+    throw new Error("The register says some branches use another bank's code");
+  if (index.stats.unnamedBranches === 0)
+    throw new Error("The register says some branches carry no bank name");
   const boxes = [...FEATURED].map((c) => `<span class="box" data-c="${c}">${c}</span>`);
   return {
     featured: FEATURED,

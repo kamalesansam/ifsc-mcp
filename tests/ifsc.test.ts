@@ -3,7 +3,12 @@ import { describeProblem, normalise, parseIfsc } from "../src/core/ifsc.ts";
 
 describe("parseIfsc", () => {
   it("splits a well-formed code into bank and branch", () => {
-    expect(parseIfsc("SBIN0000001")).toEqual({ ok: true, ifsc: "SBIN0000001", bank: "SBIN", branch: "000001" });
+    expect(parseIfsc("SBIN0000001")).toEqual({
+      ok: true,
+      ifsc: "SBIN0000001",
+      bank: "SBIN",
+      branch: "000001",
+    });
   });
 
   it("accepts lower case and spaces", () => {
@@ -12,18 +17,37 @@ describe("parseIfsc", () => {
   });
 
   it("names the rule a code breaks", () => {
-    expect(parseIfsc("SBIN000001")).toMatchObject({ ok: false, problem: { kind: "length", length: 10 } });
-    expect(parseIfsc("SB1N0000001")).toMatchObject({ ok: false, problem: { kind: "bank", position: 3 } });
-    expect(parseIfsc("SBINO000001")).toMatchObject({ ok: false, problem: { kind: "reserved", found: "O" } });
-    expect(parseIfsc("SBIN00000-1")).toMatchObject({ ok: false, problem: { kind: "branch", position: 10 } });
+    expect(parseIfsc("SBIN000001")).toMatchObject({
+      ok: false,
+      problem: { kind: "length", length: 10 },
+    });
+    expect(parseIfsc("SB1N0000001")).toMatchObject({
+      ok: false,
+      problem: { kind: "bank", position: 3 },
+    });
+    expect(parseIfsc("SBINO000001")).toMatchObject({
+      ok: false,
+      problem: { kind: "reserved", found: "O" },
+    });
+    expect(parseIfsc("SBIN00000-1")).toMatchObject({
+      ok: false,
+      problem: { kind: "branch", position: 10 },
+    });
   });
 
   it("says each problem in one sentence", () => {
-    expect(describeProblem({ kind: "length", length: 10 })).toBe("An IFSC has 11 characters. This one has 10.");
-    expect(describeProblem({ kind: "reserved", found: "O" })).toBe('The fifth character is always a zero. This one is "O".');
+    expect(describeProblem({ kind: "length", length: 10 })).toBe(
+      "An IFSC has 11 characters. This one has 10.",
+    );
+    expect(describeProblem({ kind: "reserved", found: "O" })).toBe(
+      'The fifth character is always a zero. This one is "O".',
+    );
   });
 
   it("does not let a long paste through", () => {
-    expect(parseIfsc("x".repeat(500))).toMatchObject({ ok: false, problem: { kind: "length", length: 500 } });
+    expect(parseIfsc("x".repeat(500))).toMatchObject({
+      ok: false,
+      problem: { kind: "length", length: 500 },
+    });
   });
 });

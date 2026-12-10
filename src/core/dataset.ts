@@ -41,7 +41,19 @@ export interface DatasetIndex {
  * that runs the branch, which for a co-operative bank is not the bank whose code it uses), then
  * branch, address, city, district, state, MICR, contact, SWIFT, and the payment systems as bits.
  */
-export type Row = [string, number, string, string, string, string, string, string | null, string | null, string | null, number];
+export type Row = [
+  string,
+  number,
+  string,
+  string,
+  string,
+  string,
+  string,
+  string | null,
+  string | null,
+  string | null,
+  number,
+];
 
 export interface Chunk {
   /** The banks that run the chunk's branches; null where the release gives no name. */
@@ -74,11 +86,17 @@ export function encodeSystems(systems: Record<PaymentSystem, boolean>): number {
 }
 
 export function decodeSystems(bits: number): Record<PaymentSystem, boolean> {
-  return { upi: (bits & 1) !== 0, rtgs: (bits & 2) !== 0, neft: (bits & 4) !== 0, imps: (bits & 8) !== 0 };
+  return {
+    upi: (bits & 1) !== 0,
+    rtgs: (bits & 2) !== 0,
+    neft: (bits & 4) !== 0,
+    imps: (bits & 8) !== 0,
+  };
 }
 
 export function decodeRow(bankCode: string, chunk: Chunk, row: Row): Branch {
-  const [branchPart, name, branch, address, city, district, state, micr, contact, swift, bits] = row;
+  const [branchPart, name, branch, address, city, district, state, micr, contact, swift, bits] =
+    row;
   return {
     ifsc: `${bankCode}0${branchPart}`,
     bank: chunk.names[name] ?? null,
@@ -127,7 +145,11 @@ export interface Located {
 }
 
 /** Finds where a code is, or would be, reading at most one chunk. */
-export async function locate(source: DataSource, bankCode: string, branchPart: string): Promise<Located | undefined> {
+export async function locate(
+  source: DataSource,
+  bankCode: string,
+  branchPart: string,
+): Promise<Located | undefined> {
   const index = await source.index();
   const bank = findBank(index, bankCode);
   if (!bank) return undefined;
@@ -140,7 +162,8 @@ export async function locate(source: DataSource, bankCode: string, branchPart: s
     const mid = (lo + hi) >> 1;
     const row = chunk.rows[mid];
     if (!row) break;
-    if (row[0] === branchPart) return { bank, chunkIndex, chunk, row: mid, branch: decodeRow(bankCode, chunk, row) };
+    if (row[0] === branchPart)
+      return { bank, chunkIndex, chunk, row: mid, branch: decodeRow(bankCode, chunk, row) };
     if (row[0] < branchPart) lo = mid + 1;
     else hi = mid - 1;
   }
@@ -148,20 +171,30 @@ export async function locate(source: DataSource, bankCode: string, branchPart: s
 }
 
 /** The codes in a chunk closest to one that is not there, nearest first by position in the sorted file. */
-export function nearestCodes(bankCode: string, chunk: Chunk, branchPart: string, count: number): string[] {
+export function nearestCodes(
+  bankCode: string,
+  chunk: Chunk,
+  branchPart: string,
+  count: number,
+): string[] {
   const at = chunk.rows.findIndex((r) => r[0] > branchPart);
   const insert = at === -1 ? chunk.rows.length : at;
   const picks: string[] = [];
   for (let step = 0; picks.length < count && step < chunk.rows.length; step++) {
     for (const i of step === 0 ? [insert - 1, insert] : [insert - 1 - step, insert + step]) {
       const row = chunk.rows[i];
-      if (row && picks.length < count && !picks.includes(`${bankCode}0${row[0]}`)) picks.push(`${bankCode}0${row[0]}`);
+      if (row && picks.length < count && !picks.includes(`${bankCode}0${row[0]}`))
+        picks.push(`${bankCode}0${row[0]}`);
     }
   }
   return picks;
 }
 
 /** Finds one branch by its full code, reading at most one chunk. */
-export async function findBranch(source: DataSource, bankCode: string, branchPart: string): Promise<Branch | undefined> {
+export async function findBranch(
+  source: DataSource,
+  bankCode: string,
+  branchPart: string,
+): Promise<Branch | undefined> {
   return (await locate(source, bankCode, branchPart))?.branch;
 }

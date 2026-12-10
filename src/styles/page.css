@@ -98,7 +98,9 @@ figcaption {
 .boxes {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr)) var(--group-gap) minmax(0, 1fr) var(--group-gap) repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr)) var(--group-gap) minmax(0, 1fr) var(
+      --group-gap
+    ) repeat(6, minmax(0, 1fr));
   grid-template-rows: var(--box-h) auto;
   column-gap: var(--box-gap);
   row-gap: var(--s1);

@@ -27,7 +27,11 @@ export function readTar(archive: Uint8Array): TarEntry[] {
     if (Number.isNaN(size)) throw new Error(`Bad size in the tar header of ${name}`);
     const start = offset + BLOCK;
     if (start + size > archive.length) throw new Error(`The tar archive ends inside ${name}`);
-    if (type === "0" || type === "\0") entries.push({ name: prefix ? `${prefix}/${name}` : name, data: archive.subarray(start, start + size) });
+    if (type === "0" || type === "\0")
+      entries.push({
+        name: prefix ? `${prefix}/${name}` : name,
+        data: archive.subarray(start, start + size),
+      });
     offset = start + Math.ceil(size / BLOCK) * BLOCK;
   }
   return entries;

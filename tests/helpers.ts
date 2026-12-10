@@ -1,14 +1,26 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { compactBank, makeIndex, type CompactBank, type UpstreamBranch } from "../scripts/compact.ts";
+import {
+  compactBank,
+  makeIndex,
+  type CompactBank,
+  type UpstreamBranch,
+} from "../scripts/compact.ts";
 import type { DatasetIndex, DataSource } from "../src/core/dataset.ts";
 
 // Real rows from release v2.0.62 (MIT): three State Bank of India branches, one with a phone
 // number written as a number, two HDFC Bank branches, a co-operative bank that uses an HDFC code,
 // and a bank whose rows carry no name.
-export const fixture = JSON.parse(readFileSync(new URL("fixtures/by-bank.json", import.meta.url), "utf8")) as Record<string, Record<string, UpstreamBranch>>;
+export const fixture = JSON.parse(
+  readFileSync(new URL("fixtures/by-bank.json", import.meta.url), "utf8"),
+) as Record<string, Record<string, UpstreamBranch>>;
 
-export const release = { tag: "v2.0.62", published: "2026-09-01", url: "https://github.com/razorpay/ifsc/releases/tag/v2.0.62", sha256: "test" };
+export const release = {
+  tag: "v2.0.62",
+  published: "2026-09-01",
+  url: "https://github.com/razorpay/ifsc/releases/tag/v2.0.62",
+  sha256: "test",
+};
 
 /** Two rows per chunk, so lookups cross chunk boundaries. */
 export function fixtureBanks(chunkRows = 2): CompactBank[] {
@@ -33,7 +45,9 @@ export function memorySource(banks = fixtureBanks()): DataSource & { reads: stri
 export function writeDataDir(dir: string, banks = fixtureBanks()): void {
   for (const bank of banks) {
     mkdirSync(join(dir, bank.entry.code), { recursive: true });
-    bank.chunks.forEach((chunk, n) => writeFileSync(join(dir, bank.entry.code, `${n}.json`), JSON.stringify(chunk)));
+    bank.chunks.forEach((chunk, n) =>
+      writeFileSync(join(dir, bank.entry.code, `${n}.json`), JSON.stringify(chunk)),
+    );
   }
   writeFileSync(join(dir, "index.json"), JSON.stringify(makeIndex(release, banks)));
 }

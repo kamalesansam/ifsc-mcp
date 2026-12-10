@@ -23,13 +23,17 @@ const LETTER_OR_DIGIT = /^[A-Z0-9]$/;
 
 export function parseIfsc(input: string): ParsedIfsc {
   const ifsc = normalise(input);
-  if (ifsc.length !== IFSC_LENGTH) return { ok: false, ifsc, problem: { kind: "length", length: ifsc.length } };
+  if (ifsc.length !== IFSC_LENGTH)
+    return { ok: false, ifsc, problem: { kind: "length", length: ifsc.length } };
   for (let i = 0; i < 4; i++) {
-    if (!LETTER.test(ifsc.charAt(i))) return { ok: false, ifsc, problem: { kind: "bank", position: i + 1 } };
+    if (!LETTER.test(ifsc.charAt(i)))
+      return { ok: false, ifsc, problem: { kind: "bank", position: i + 1 } };
   }
-  if (ifsc.charAt(4) !== "0") return { ok: false, ifsc, problem: { kind: "reserved", found: ifsc.charAt(4) } };
+  if (ifsc.charAt(4) !== "0")
+    return { ok: false, ifsc, problem: { kind: "reserved", found: ifsc.charAt(4) } };
   for (let i = 5; i < IFSC_LENGTH; i++) {
-    if (!LETTER_OR_DIGIT.test(ifsc.charAt(i))) return { ok: false, ifsc, problem: { kind: "branch", position: i + 1 } };
+    if (!LETTER_OR_DIGIT.test(ifsc.charAt(i)))
+      return { ok: false, ifsc, problem: { kind: "branch", position: i + 1 } };
   }
   return { ok: true, ifsc, bank: ifsc.slice(0, 4), branch: ifsc.slice(5) };
 }

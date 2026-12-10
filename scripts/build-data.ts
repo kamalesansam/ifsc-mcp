@@ -6,7 +6,14 @@ import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { gunzipSync } from "node:zlib";
-import { type CompactBank, compactBank, expandList, makeIndex, reconcile, type UpstreamBranch } from "./compact.ts";
+import {
+  type CompactBank,
+  compactBank,
+  expandList,
+  makeIndex,
+  reconcile,
+  type UpstreamBranch,
+} from "./compact.ts";
 import { ASSETS, CHUNK_ROWS, RELEASE } from "./source.ts";
 import { readTar } from "./tar.ts";
 
@@ -15,7 +22,9 @@ const OUT = "public/data";
 
 async function download(name: string, asset: { url: string; sha256: string }): Promise<Uint8Array> {
   const path = `${CACHE}/${RELEASE.tag}-${name}`;
-  let bytes: Uint8Array | undefined = existsSync(path) ? new Uint8Array(await readFile(path)) : undefined;
+  let bytes: Uint8Array | undefined = existsSync(path)
+    ? new Uint8Array(await readFile(path))
+    : undefined;
   for (let attempt = 1; bytes === undefined; attempt++) {
     try {
       const res = await fetch(asset.url);
@@ -31,12 +40,15 @@ async function download(name: string, asset: { url: string; sha256: string }): P
     }
   }
   const digest = createHash("sha256").update(bytes).digest("hex");
-  if (digest !== asset.sha256) throw new Error(`${name}: SHA-256 is ${digest}, expected ${asset.sha256}`);
+  if (digest !== asset.sha256)
+    throw new Error(`${name}: SHA-256 is ${digest}, expected ${asset.sha256}`);
   return bytes;
 }
 
 const archive = gunzipSync(await download("by-bank.tar.gz", ASSETS.byBank));
-const list = JSON.parse(new TextDecoder().decode(await download("IFSC.json", ASSETS.list))) as Record<string, (string | number)[]>;
+const list = JSON.parse(
+  new TextDecoder().decode(await download("IFSC.json", ASSETS.list)),
+) as Record<string, (string | number)[]>;
 
 const banks: CompactBank[] = [];
 for (const entry of readTar(archive)) {
@@ -51,8 +63,14 @@ const index = makeIndex({ ...RELEASE, sha256: ASSETS.byBank.sha256 }, banks);
 await rm(OUT, { recursive: true, force: true });
 for (const bank of banks) {
   await mkdir(`${OUT}/${bank.entry.code}`, { recursive: true });
-  await Promise.all(bank.chunks.map((chunk, n) => writeFile(`${OUT}/${bank.entry.code}/${n}.json`, JSON.stringify(chunk))));
+  await Promise.all(
+    bank.chunks.map((chunk, n) =>
+      writeFile(`${OUT}/${bank.entry.code}/${n}.json`, JSON.stringify(chunk)),
+    ),
+  );
 }
 await writeFile(`${OUT}/index.json`, JSON.stringify(index));
 const files = banks.reduce((n, b) => n + b.chunks.length, 0);
-console.log(`wrote ${index.branches} branches of ${index.banks.length} banks in ${files} chunks, release ${RELEASE.tag} (sha256 ${ASSETS.byBank.sha256.slice(0, 12)})`);
+console.log(
+  `wrote ${index.branches} branches of ${index.banks.length} banks in ${files} chunks, release ${RELEASE.tag} (sha256 ${ASSETS.byBank.sha256.slice(0, 12)})`,
+);

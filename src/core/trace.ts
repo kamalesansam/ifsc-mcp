@@ -25,7 +25,12 @@ export async function traceLookup(source: DataSource, typed: string): Promise<Tr
   const base = { typed: input, normalised: normalise(input), result, nearest: [] as string[] };
   if (!parsed.ok) return { ...base, problem: describeProblem(parsed.problem), found: false };
   const where = await locate(source, parsed.bank, parsed.branch);
-  const trace: Trace = { ...base, bankCode: parsed.bank, branchPart: parsed.branch, found: where?.branch !== undefined };
+  const trace: Trace = {
+    ...base,
+    bankCode: parsed.bank,
+    branchPart: parsed.branch,
+    found: where?.branch !== undefined,
+  };
   if (!where) return trace;
   trace.bank = where.bank;
   trace.chunkIndex = where.chunkIndex;

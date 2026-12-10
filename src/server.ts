@@ -6,6 +6,7 @@ import { serveStdio } from "@modelcontextprotocol/server/stdio";
 import { createServer } from "./mcp.ts";
 import { fileSource } from "./node-source.ts";
 
-const dir = process.env["IFSC_DATA_DIR"] ?? fileURLToPath(new URL("../public/data", import.meta.url));
+const dir =
+  process.env["IFSC_DATA_DIR"] ?? fileURLToPath(new URL("../public/data", import.meta.url));
 const source = fileSource(dir);
 serveStdio(() => createServer(source));

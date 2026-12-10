@@ -21,13 +21,17 @@ function row(term: string, value: string, extra = ""): string {
   return `<div class="slip-row"${extra}><dt>${term}</dt><dd>${value}</dd></div>`;
 }
 
-const opt = (value: string | null): string => (value === null || value === "" ? NOT_GIVEN : quoted(value));
+const opt = (value: string | null): string =>
+  value === null || value === "" ? NOT_GIVEN : quoted(value);
 
 /** The eleven rows of the slip, plus "Code belongs to" when another bank runs the branch. */
 export function slipRows(branch: Branch, codeOwner: string | null): string {
-  const systems = PAYMENT_SYSTEMS.filter((s) => branch.payment_systems[s]).map((s) => s.toUpperCase());
+  const systems = PAYMENT_SYSTEMS.filter((s) => branch.payment_systems[s]).map((s) =>
+    s.toUpperCase(),
+  );
   const rows = [row("Bank", branch.bank === null ? UNNAMED : quoted(branch.bank))];
-  if (branch.bank !== null && codeOwner !== null && branch.bank !== codeOwner) rows.push(row("Code belongs to", quoted(codeOwner)));
+  if (branch.bank !== null && codeOwner !== null && branch.bank !== codeOwner)
+    rows.push(row("Code belongs to", quoted(codeOwner)));
   rows.push(
     row("Branch", opt(branch.branch)),
     row("Address", opt(branch.address)),
@@ -51,11 +55,21 @@ export function steps(trace: Trace): string {
       : `“${quoted(trace.typed)}” becomes ${quoted(trace.normalised)}: spaces dropped, letters in capitals.`;
   items.push(["Clean it up.", clean]);
   if (trace.problem !== undefined) {
-    items.push(["Split it.", esc(trace.problem)], ["Find the file.", "Nothing to look up."], ["Find the row.", "Nothing to look up."]);
+    items.push(
+      ["Split it.", esc(trace.problem)],
+      ["Find the file.", "Nothing to look up."],
+      ["Find the row.", "Nothing to look up."],
+    );
   } else if (!trace.bank) {
     items.push(
-      ["Split it.", `Bank ${quoted(trace.bankCode ?? "")}, then the zero, then branch ${quoted(trace.branchPart ?? "")}.`],
-      ["Find the file.", `No bank uses the code ${quoted(trace.bankCode ?? "")}, so there is no file to read.`],
+      [
+        "Split it.",
+        `Bank ${quoted(trace.bankCode ?? "")}, then the zero, then branch ${quoted(trace.branchPart ?? "")}.`,
+      ],
+      [
+        "Find the file.",
+        `No bank uses the code ${quoted(trace.bankCode ?? "")}, so there is no file to read.`,
+      ],
       ["Find the row.", "Nothing to look up."],
     );
   } else {
@@ -65,7 +79,10 @@ export function steps(trace: Trace): string {
     const rows = trace.chunkRows ?? 0;
     const probes = Math.max(1, Math.ceil(Math.log2(rows + 1)));
     items.push(
-      ["Split it.", `Bank ${quoted(bank.code)}, then the zero, then branch ${quoted(trace.branchPart ?? "")}.`],
+      [
+        "Split it.",
+        `Bank ${quoted(bank.code)}, then the zero, then branch ${quoted(trace.branchPart ?? "")}.`,
+      ],
       [
         "Find the file.",
         (trace.chunkIndex ?? -1) < 0
@@ -80,12 +97,15 @@ export function steps(trace: Trace): string {
       ],
     );
   }
-  return items.map(([title, text]) => `<li><strong>${title}</strong> <span>${text}</span></li>`).join("");
+  return items
+    .map(([title, text]) => `<li><strong>${title}</strong> <span>${text}</span></li>`)
+    .join("");
 }
 
 function value(v: unknown): string {
   if (v === null) return "null";
-  if (typeof v === "boolean" || typeof v === "number") return `<span class="num">${String(v)}</span>`;
+  if (typeof v === "boolean" || typeof v === "number")
+    return `<span class="num">${String(v)}</span>`;
   if (typeof v === "string") return quoted(`"${v}"`);
   if (typeof v === "object") {
     return Object.entries(v as Record<string, unknown>)
@@ -97,12 +117,17 @@ function value(v: unknown): string {
 
 /** The request and the reply as an assistant exchanges them, as two term lists. */
 export function asked(typed: string): string {
-  return [row("Method", "tools/call"), row("Tool", "lookup_ifsc"), row("ifsc", quoted(`"${typed}"`))].join("");
+  return [
+    row("Method", "tools/call"),
+    row("Tool", "lookup_ifsc"),
+    row("ifsc", quoted(`"${typed}"`)),
+  ].join("");
 }
 
 export function answered(trace: Trace): string {
   const { result } = trace;
-  if (result.error !== undefined) return [row("isError", value(true)), row("text", quoted(`"${result.error}"`))].join("");
+  if (result.error !== undefined)
+    return [row("isError", value(true)), row("text", quoted(`"${result.error}"`))].join("");
   return Object.entries(result.data)
     .map(([k, v]) => row(esc(k), value(v)))
     .join("");
@@ -110,7 +135,9 @@ export function answered(trace: Trace): string {
 
 /** The register: banks with their branch counts and a bar against the largest. */
 export function registerRows(index: DatasetIndex): string {
-  const banks = index.banks.toSorted((a, b) => b.branches - a.branches || (a.code < b.code ? -1 : 1));
+  const banks = index.banks.toSorted(
+    (a, b) => b.branches - a.branches || (a.code < b.code ? -1 : 1),
+  );
   const top = banks[0]?.branches ?? 1;
   return banks
     .map((b, i) => {
@@ -122,5 +149,10 @@ export function registerRows(index: DatasetIndex): string {
 }
 
 export function formatDate(iso: string): string {
-  return new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${iso}T00:00:00Z`));
+  return new Intl.DateTimeFormat("en-GB", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(`${iso}T00:00:00Z`));
 }
