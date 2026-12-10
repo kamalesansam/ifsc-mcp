@@ -1,0 +1,59 @@
+/*
+  Two families, self-hosted from Fontsource 5.3.1, latin subsets: 49,004 bytes in all.
+  The fallback rules are from the control repo's font_metrics.py, measured on these files, so the
+  swap keeps line lengths. Only the voice is preloaded (index.html), for the first headline.
+*/
+
+@font-face {
+  font-family: "Libre Caslon Display";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("@fontsource/libre-caslon-display/files/libre-caslon-display-latin-400-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("@fontsource/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-400-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("@fontsource/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-600-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Libre Caslon Display Fallback";
+  font-weight: 400;
+  src: local("Georgia");
+  size-adjust: 82.83%;
+  ascent-override: 117.11%;
+  descent-override: 32.11%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Atkinson Hyperlegible Next Fallback";
+  font-weight: 400;
+  src: local("Arial");
+  size-adjust: 99.98%;
+  ascent-override: 98.42%;
+  descent-override: 31.61%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Atkinson Hyperlegible Next Fallback";
+  font-weight: 600;
+  src: local("Arial Bold"), local("Arial");
+  size-adjust: 97.28%;
+  ascent-override: 101.16%;
+  descent-override: 32.49%;
+  line-gap-override: 0%;
+}

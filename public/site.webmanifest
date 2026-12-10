@@ -1,0 +1,14 @@
+{
+  "name": "ifsc-mcp",
+  "short_name": "ifsc-mcp",
+  "description": "An MCP server that tells an AI assistant which bank branch an IFSC belongs to, with the same tools running in the browser.",
+  "start_url": "/ifsc-mcp/",
+  "scope": "/ifsc-mcp/",
+  "display": "browser",
+  "background_color": "#ebf0e7",
+  "theme_color": "#ebf0e7",
+  "icons": [
+    { "src": "/ifsc-mcp/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/ifsc-mcp/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

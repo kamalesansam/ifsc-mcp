@@ -1,0 +1,37 @@
+/* The bank form (control repo LOOKS.md). Every value here is in DESIGN.md first. */
+:root {
+  --page: #ebf0e7;
+  --dark: #11342a;
+  --accent: #be3418;
+  --on-accent: #ebf0e7;
+  --skeleton: color-mix(in srgb, var(--dark) 12%, var(--page));
+  --skeleton-dark: color-mix(in srgb, var(--page) 16%, var(--dark));
+
+  --font-display: "Libre Caslon Display", "Libre Caslon Display Fallback", Georgia, serif;
+  --font-ui: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible Next Fallback", Arial, sans-serif;
+
+  /* fluid sizes: slope = (max - min) / 890, intercept = min - slope * 390 */
+  --fs-h1: clamp(2.5rem, 1.843rem + 2.697vw, 4rem); /* 40 to 64 */
+  --fs-h2: clamp(1.875rem, 1.492rem + 1.573vw, 2.75rem); /* 30 to 44 */
+  --fs-standfirst: clamp(1.1875rem, 1.105rem + 0.337vw, 1.375rem); /* 19 to 22 */
+  --fs-prose: clamp(1.0625rem, 1.035rem + 0.112vw, 1.125rem); /* 17 to 18 */
+  --fs-box: clamp(1.375rem, 1.211rem + 0.674vw, 1.75rem); /* 22 to 28 */
+  --fs-label: 0.875rem;
+  --fs-small: 0.875rem;
+
+  --lh-display: 1.06;
+  --lh-h2: 1.08;
+  --lh-standfirst: 1.35;
+  --lh-prose: 1.5;
+  --lh-ui: 1.4;
+  --ls-display: -0.015em;
+
+  --column: 34rem;
+  --measure-prose: 34rem;
+
+  /* component dimensions */
+  --box-h: clamp(3rem, 2.562rem + 1.798vw, 4rem); /* 48 to 64 */
+  --box-gap: 4px;
+  --group-gap: var(--s2);
+  --bar-h: 6px;
+}
