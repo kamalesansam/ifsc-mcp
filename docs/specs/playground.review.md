@@ -218,3 +218,86 @@ FAIL.
 - The stamp is a `color` keyframe of 0 s. The rule asks for transform and opacity, but this is a discrete switch, the same paint a class toggle makes, so I did not fail it. An `opacity` keyframe on a span inside each box would follow the rule to the letter.
 - Characters typed in the first 1.1 s after load stay hidden until that box's turn in the stamp, because the box animation still holds `color: transparent`.
 - Round-2 notes still stand: about 110 px of blank status block under the found line at rest; the status line blanks while typing; the slip keeps the previous branch after an error or a code that is not found; at 1280 x 609 and 1024 x 600 the slip is below the fold; ZZZZ0000001 offers no nearest codes; the 404's screenshot shows a "Look up" button that cannot be pressed; LOOKS.md still lists ifsc-mcp as `status: planned`; the headline weight is waiting on Sam.
+
+## Round 4, 2026-12-10
+
+I re-tested the rebuilt preview (commit eb12d81, src/main.ts only). First the three round-3 cases, then every state again at 360, 390 and 1280 px. I also re-checked the layout at all eight sizes, reduced motion, main.js held 0.8 s and 2 s, and no script.
+
+### Checklist
+
+- A1. PASS. A grep finds no gradient, shadow, blur, italic, emoji, em dash, icon or monospace. The accent is only on the primary buttons and the focus ring.
+- A2. PASS. Every colour is one of the six tokens.
+- A3. PASS. Families and weights as shipped; sentence case; tabular numbers; smallest text 14 px.
+- A4. PASS. The status and step copy matches the spec ("Found in file 1 of 53 for SBIN0000001.").
+- A5. PASS. Real code, slip and register on first view.
+- B1. PASS. Both screenshots are present and current.
+- B2. PASS. scrollWidth equals clientWidth at all eight sizes. The inset is 16 px. No control is under 44 x 44 px.
+- B3. PASS. No storage APIs, no app-scheme links.
+- B4. PASS. No viewport-height units on the page.
+- C1. PASS. Page JS is 28,456 B gzipped. The largest bank file is 31,858 B gzipped.
+- C2. PASS. No images on the page.
+- C3. PASS. The print uses opacity and transform. The stamp is a discrete 0 s switch (round-3 note stands).
+- C4. PASS. Lighthouse mobile performance 100 (re-run): LCP 0.8 s, CLS 0.001, TBT 40 ms.
+- D1. PASS. Page height is 5916 px (390) and 5574 px (1280) with the script on time, held 0.8 s or held 2 s. With no script the first view completes.
+- D2. PASS. Under reduced motion, 50 ms after load: slip opacity 1, no box hidden, box animation "none". After a lookup the slip's animation is "none".
+- D3. PASS. All three round-3 cases are fixed:
+  - **Skeleton timer:** slow UTIB, then the already-loaded HDFC0CAACOB within 20 ms. At 0.5 s and at 4 s the slip is `printed printing`, its values ink (rgb 17, 52, 42), and it shows HDFC everywhere.
+  - **Slow sentence:** slow UTIB (12 s), then the already-loaded HDFC. At 8.8 s and at 12.8 s the line is still "Found in file 20 of 23 for HDFC0CAACOB.".
+  - **Long paste during a slow lookup:** slow UTIB0000002, then a 300-character paste and "Look up". Measured 4 s later, after UTIB's answer arrived, the line is still "Not yet. An IFSC has 11 characters. This one has 300.". The slip and Asked keep the last completed lookup. No skeleton is left behind.
+  
+  New checks:
+  - Typing a partial code during a slow lookup leaves no skeleton, and the late answer is dropped.
+  - A failed IDIB file shows "Could not load the branch list." and "Try again", and the retry finds IDIB000A001.
+  
+  Every other state passes at 360, 390 and 1280, with the status block at 130 px and the slip never moving:
+  - empty, and nine characters;
+  - the zero rule;
+  - no results, including the longest bank name (CRUB);
+  - unknown bank;
+  - load failure;
+  - loading skeleton and the 8 s line;
+  - 300-character paste;
+  - typing after "Not yet.";
+  - "Try another code" through all four samples and back;
+  - "Show all 260 banks" and back;
+  - typing "hdfc0caacob" and pressing Enter at once, cold and warm.
+- D4. PASS. Hover and press apply only to buttons and links.
+- E1. PASS. The rule-list pass finds nothing left.
+- E2. PASS. There is no first-view flicker with main.js on time, held 0.8 s or held 2 s, at 390 and 1280. The only samples showing opacity 1 before the stamp were taken with no stylesheet loaded and no paint recorded (first paint at 52 to 92 ms). Once anything was on screen, nothing that had been shown was hidden again.
+- E3. PASS. Focus ring on all 14 tab stops, and on the input around the boxes. Contrast 11.72:1 and 4.91:1.
+- E4. PASS. Nothing writes data.
+- F1. PASS. All nine acceptance criteria are met (below).
+- F2. PASS. No TODO, placeholder, lorem or commented-out code.
+- G. PASS. Unchanged: branded 404, metadata, OG image, icons, manifest, robots, sitemap, alt text.
+
+### Acceptance criteria
+
+1. PASS. At 390 x 844: h1 from 92 to 177 px, boxes from 359 to 407 px, button ends at 554 px, slip starts at 720 px.
+2. PASS. Script held 0.8 s and 2 s: 5916 px at 390 and 5574 px at 1280, unchanged.
+3. PASS. "hdfc0caacob" then Enter prints "Akhand Anand Co.op Bank" and "Code belongs to: HDFC Bank".
+4. PASS. A 300-character paste at 360 px: scrollWidth 360, "You pasted 300."
+5. PASS. SBINO000001 gives "Not yet." and the zero rule. SBIN0999999 gives the tool's sentence and SBIN00CARDS and SBIN0COLLEC.
+6. PASS. `npx vitest run`: 34 of 34.
+7. PASS. No monospace, terminal window, italic or shadow; one accent.
+8. PASS. Every figure equals index.json.
+9. PASS. check_demo.py: PASS at 390 and 1280 px. check_look.py ifsc-mcp: PASS. Lighthouse 100.
+
+### Told apart
+
+PASS. Pale green paper, one narrow column, eleven boxes and a light slip. It reads as none of the five siblings in looks/.
+
+### Refined
+
+PASS. The Caslon Display headlines at 400 are fine and printed. The box glyphs have room at 360 px. Nothing reads heavy, blocky or like a game.
+
+### Verdict
+
+PASS.
+
+### Notes (not failures)
+
+- The stamp is a 0 s `color` keyframe, not opacity. Characters typed in the first 1.1 s stay hidden until that box's turn.
+- At rest about 110 px of the reserved status block is blank under the found line at 390, about 20 px more than the longest state measured.
+- The status line blanks while typing a partial code. The slip keeps the last answer after an error or a code that is not found.
+- At 1280 x 609 and 1024 x 600 the slip falls below the fold. ZZZZ0000001 offers no nearest codes. The 404's screenshot shows a "Look up" button that cannot be pressed.
+- LOOKS.md still lists ifsc-mcp as `status: planned`. Save its first screens to looks/ and set it to shipped when the page ships. The headline weight is still waiting on Sam.
