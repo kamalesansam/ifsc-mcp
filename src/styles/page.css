@@ -1,0 +1,480 @@
+@import "./fonts.css";
+@import "./tokens.css";
+@import "./base.css";
+
+/* One column at every width (DESIGN.md section 5). */
+.col {
+  inline-size: min(100%, calc(var(--column) + 2 * var(--inset)));
+  margin-inline: auto;
+  padding-inline: var(--inset);
+}
+
+.top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+  padding-block: var(--s2);
+}
+
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--hit);
+  font: 600 1rem / 1 var(--font-ui);
+  text-decoration: none;
+}
+
+h1,
+h2 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: var(--ls-display);
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: var(--fs-h1);
+  line-height: var(--lh-display);
+}
+
+h2 {
+  font-size: var(--fs-h2);
+  line-height: var(--lh-h2);
+}
+
+.label,
+h3 {
+  margin: 0;
+  font: 600 var(--fs-label) / var(--lh-ui) var(--font-ui);
+}
+
+.standfirst {
+  font-size: var(--fs-standfirst);
+  line-height: var(--lh-standfirst);
+}
+
+.prose {
+  max-inline-size: var(--measure-prose);
+}
+
+.note,
+.hint,
+.status,
+figcaption {
+  font-size: var(--fs-small);
+  line-height: var(--lh-ui);
+}
+
+.hero {
+  display: grid;
+  gap: var(--s4);
+  padding-block: var(--s4) var(--s6);
+}
+
+.sect {
+  display: grid;
+  gap: var(--s4);
+  padding-block: var(--s6);
+}
+
+.rule {
+  border-block-start: var(--hairline) solid var(--dark);
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2) var(--s4);
+}
+
+/* The form: eleven boxes in groups of four, one and six, with a real input lying over them. */
+.form {
+  display: grid;
+  gap: var(--s2);
+}
+
+.boxes {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) var(--group-gap) minmax(0, 1fr) var(
+      --group-gap
+    ) repeat(6, minmax(0, 1fr));
+  grid-template-rows: var(--box-h) auto;
+  column-gap: var(--box-gap);
+  row-gap: var(--s1);
+}
+
+.box {
+  display: grid;
+  place-items: center;
+  border: var(--hairline) solid var(--dark);
+  font: 600 var(--fs-box) / 1 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+}
+
+.box {
+  grid-row: 1;
+}
+
+.box:nth-of-type(1) {
+  grid-column: 1;
+}
+
+.box:nth-of-type(2) {
+  grid-column: 2;
+}
+
+.box:nth-of-type(3) {
+  grid-column: 3;
+}
+
+.box:nth-of-type(4) {
+  grid-column: 4;
+}
+
+.box:nth-of-type(5) {
+  grid-column: 6;
+  border-style: dashed;
+}
+
+.box:nth-of-type(6) {
+  grid-column: 8;
+}
+
+.box:nth-of-type(7) {
+  grid-column: 9;
+}
+
+.box:nth-of-type(8) {
+  grid-column: 10;
+}
+
+.box:nth-of-type(9) {
+  grid-column: 11;
+}
+
+.box:nth-of-type(10) {
+  grid-column: 12;
+}
+
+.box:nth-of-type(11) {
+  grid-column: 13;
+}
+
+.box.next {
+  border-block-end-width: var(--ring);
+}
+
+.boxes input {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  block-size: var(--box-h);
+  inline-size: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: transparent;
+  caret-color: transparent;
+  font-size: 1rem;
+}
+
+.boxes input::selection {
+  background: transparent;
+}
+
+.cap {
+  grid-row: 2;
+  font-size: var(--fs-small);
+  line-height: var(--lh-ui);
+}
+
+.cap-bank {
+  grid-column: 1 / span 4;
+}
+
+.cap-zero {
+  grid-column: 6;
+  justify-self: center;
+}
+
+.cap-branch {
+  grid-column: 8 / span 6;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2) var(--s4);
+  padding-block-start: var(--s1);
+}
+
+/* Held at its longest state, a sentence of up to four lines and a row of text buttons, so no answer moves the slip. */
+.status {
+  display: grid;
+  align-content: start;
+  gap: var(--s1);
+  min-block-size: calc(4 * var(--lh-ui) * 1em + var(--s1) + var(--hit));
+}
+
+.status-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--s3);
+}
+
+.status strong {
+  font-weight: 600;
+}
+
+/* The slip: a printed answer, hairline rows in ink. */
+.slip {
+  display: grid;
+  gap: var(--s2);
+  margin: 0;
+}
+
+.slip-rows {
+  border-block: var(--hairline) solid var(--dark);
+}
+
+.slip-row,
+.pairs > div {
+  display: grid;
+  grid-template-columns: 8.5rem minmax(0, 1fr);
+  gap: var(--s3);
+  padding-block: var(--s1);
+  overflow-wrap: anywhere;
+}
+
+.slip-row + .slip-row {
+  border-block-start: var(--hairline) solid var(--skeleton);
+}
+
+.slip-row dt,
+.pairs dt {
+  font: 600 var(--fs-label) / var(--lh-prose) var(--font-ui);
+  padding-block-start: 0.15em;
+}
+
+.slip-row dd {
+  font-variant-numeric: tabular-nums;
+}
+
+.slip.loading dd {
+  color: transparent;
+  background: var(--skeleton);
+}
+
+.slip.printing .slip-row {
+  animation: print var(--dur-fade) var(--ease-standard) both;
+}
+
+/*
+  The first view, in CSS so it runs from the first frame whenever the script arrives: each box's
+  character appears 100 ms after the last, then the slip prints at 1.15 s. A lookup adds .printed,
+  which ends it. Reduced motion turns both off in base.css, so everything shows at once.
+*/
+.slip:not(.printed) .slip-row {
+  animation: print var(--dur-fade) var(--ease-standard) 1.15s both;
+}
+
+@keyframes print {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+/* The dark band: the same lookup as an assistant makes it. */
+.band {
+  border: 0;
+}
+
+.steps {
+  display: grid;
+  gap: var(--s3);
+  counter-reset: step;
+}
+
+.steps li {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr);
+  gap: var(--s2);
+  counter-increment: step;
+  overflow-wrap: anywhere;
+}
+
+.steps li::before {
+  content: counter(step);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.steps li > * {
+  grid-column: 2;
+}
+
+.steps li strong {
+  display: block;
+}
+
+.exchange {
+  display: grid;
+  gap: var(--s2);
+}
+
+.pairs {
+  border-block-start: var(--hairline) solid var(--skeleton-dark);
+}
+
+.pairs > div {
+  border-block-end: var(--hairline) solid var(--skeleton-dark);
+}
+
+.pairs + h3 {
+  padding-block-start: var(--s3);
+}
+
+/* The register: banks with their branch counts. */
+.register {
+  display: grid;
+  border-block-start: var(--hairline) solid var(--dark);
+}
+
+.reg-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--s1) var(--s3);
+  padding-block: var(--s2);
+  border-block-end: var(--hairline) solid var(--skeleton);
+}
+
+.reg-row[hidden] {
+  display: none;
+}
+
+.reg-name {
+  overflow-wrap: anywhere;
+}
+
+.reg-code {
+  font-size: var(--fs-small);
+  font-weight: 600;
+}
+
+.reg-count {
+  font-weight: 400;
+}
+
+.reg-bar {
+  grid-column: 1 / -1;
+  block-size: var(--bar-h);
+  background: var(--skeleton);
+}
+
+.reg-bar > span {
+  display: block;
+  block-size: 100%;
+  background: var(--dark);
+}
+
+.roadmap {
+  display: grid;
+  border-block-start: var(--hairline) solid var(--dark);
+}
+
+.roadmap li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 var(--s3);
+  padding-block: var(--s2);
+  border-block-end: var(--hairline) solid var(--skeleton);
+}
+
+.roadmap a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--hit);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.roadmap a:hover,
+.roadmap a:focus-visible {
+  text-decoration: underline;
+}
+
+.roadmap .state {
+  font: 600 var(--fs-label) / var(--lh-ui) var(--font-ui);
+}
+
+.roadmap p {
+  grid-column: 1 / -1;
+}
+
+.foot {
+  display: grid;
+  gap: var(--s2);
+  padding-block: var(--s5) var(--s6);
+}
+
+/* The stamp: on first view each box keeps its character hidden until its turn (DESIGN.md section 10). */
+.box {
+  animation: stamp 0s linear both;
+}
+
+.box:nth-of-type(1) {
+  animation-delay: 100ms;
+}
+
+.box:nth-of-type(2) {
+  animation-delay: 200ms;
+}
+
+.box:nth-of-type(3) {
+  animation-delay: 300ms;
+}
+
+.box:nth-of-type(4) {
+  animation-delay: 400ms;
+}
+
+.box:nth-of-type(5) {
+  animation-delay: 500ms;
+}
+
+.box:nth-of-type(6) {
+  animation-delay: 600ms;
+}
+
+.box:nth-of-type(7) {
+  animation-delay: 700ms;
+}
+
+.box:nth-of-type(8) {
+  animation-delay: 800ms;
+}
+
+.box:nth-of-type(9) {
+  animation-delay: 900ms;
+}
+
+.box:nth-of-type(10) {
+  animation-delay: 1000ms;
+}
+
+.box:nth-of-type(11) {
+  animation-delay: 1100ms;
+}
+
+@keyframes stamp {
+  from {
+    color: transparent;
+  }
+}
