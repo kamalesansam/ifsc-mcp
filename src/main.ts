@@ -24,10 +24,8 @@ const answeredList = $("answered");
 const more = $<HTMLButtonElement>("more");
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 
-let pending = 0;
-const source = siteSource(`${import.meta.env.BASE_URL}data/`, () => {
-  if (pending > 0) say("Still reading the branch list. The connection is slow.");
-});
+// The slow-connection sentence belongs to each lookup's own timer, below.
+const source = siteSource(`${import.meta.env.BASE_URL}data/`, () => undefined);
 
 function say(text: string, lead?: string): void {
   statusText.innerHTML = lead ? `<strong>${esc(lead)}</strong> ${esc(text)}` : esc(text);
@@ -93,15 +91,29 @@ function show(trace: Trace, owner: string | null, chunkRows: number): void {
     );
 }
 
-// Only the latest lookup may draw: a slow answer to an earlier code is dropped.
+// Only the latest lookup may touch the page: a slow answer to an earlier code, its skeleton
+// and its slow-connection sentence are all dropped. Typing or a refused submit also ends it.
 let latest = 0;
+let skeletonTimer: ReturnType<typeof setTimeout> | undefined;
+let slowTimer: ReturnType<typeof setTimeout> | undefined;
+
+function endCurrent(): number {
+  clearTimeout(skeletonTimer);
+  clearTimeout(slowTimer);
+  slipFigure.classList.remove("loading");
+  return ++latest;
+}
 
 async function lookUp(code: string): Promise<void> {
-  const call = ++latest;
+  const call = endCurrent();
   input.value = code;
   drawBoxes();
-  pending++;
-  const slow = setTimeout(() => slipFigure.classList.add("loading"), 150);
+  skeletonTimer = setTimeout(() => {
+    if (call === latest) slipFigure.classList.add("loading");
+  }, 150);
+  slowTimer = setTimeout(() => {
+    if (call === latest) say("Still reading the branch list. The connection is slow.");
+  }, 8000);
   say("Reading the branch list.");
   try {
     const trace = await traceLookup(source, code);
@@ -114,9 +126,11 @@ async function lookUp(code: string): Promise<void> {
     say("Could not load the branch list.");
     offer("", [["Try again", () => void lookUp(code)]]);
   } finally {
-    pending--;
-    clearTimeout(slow);
-    if (call === latest) slipFigure.classList.remove("loading");
+    if (call === latest) {
+      clearTimeout(skeletonTimer);
+      clearTimeout(slowTimer);
+      slipFigure.classList.remove("loading");
+    }
   }
 }
 
@@ -125,6 +139,7 @@ form.addEventListener("submit", (event) => {
   const typed = normalise(input.value);
   // The tool reads at most 64 characters, so a longer paste is answered here with its true length.
   if (typed.length > IFSC_LENGTH) {
+    endCurrent();
     say(`An IFSC has 11 characters. This one has ${int.format(typed.length)}.`, "Not yet.");
     return;
   }
@@ -134,9 +149,13 @@ form.addEventListener("submit", (event) => {
 input.addEventListener("input", () => {
   drawBoxes();
   const typed = normalise(input.value);
+  if (typed.length === IFSC_LENGTH) {
+    void lookUp(input.value);
+    return;
+  }
+  endCurrent();
   if (typed.length > IFSC_LENGTH)
     say(`Only the first eleven characters fit. You pasted ${int.format(typed.length)}.`);
-  else if (typed.length === IFSC_LENGTH) void lookUp(input.value);
   else say("");
 });
 input.addEventListener("focus", drawBoxes);
