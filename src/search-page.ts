@@ -56,6 +56,10 @@ export function startSearch(source: DataSource): void {
       statusActions.append(b);
     }
     statusActions.hidden = buttons.length === 0;
+    // The line holds two rows of buttons; names that would fall on a third row are left out.
+    const room = 2 * parseFloat(getComputedStyle(next).minHeight);
+    while (statusActions.children.length > 1 && statusActions.offsetHeight > room)
+      statusActions.lastElementChild?.remove();
   }
 
   function fromForm(): SearchArgs {

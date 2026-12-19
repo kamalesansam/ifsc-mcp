@@ -43,7 +43,7 @@ Status line:
 - While loading: "Reading the branch lists."
 - After 8 s of loading: "Still reading the branch lists. The connection is slow."
 - Load failure: "Could not load the branch lists." with the text button "Try again".
-- No matches with a place: "No branch of BANK in STATE matches." (or "in any state" with no state) then "Places that begin with XY:" and up to three place names from the bank's place file as text buttons, where XY is the first two letters typed. With none: "Places nearby in the list:" and the three names that sort nearest. A press puts the name in the field and searches.
+- No matches with a place: "No branch of BANK in STATE matches." (or "in any state" with no state) then "Places that begin with XY:" and up to three place names from the bank's place file as text buttons, as many as fit on the two reserved rows (a name is never shortened), where XY is the first two letters typed. With none: "Places nearby in the list:" and the three names that sort nearest. A press puts the name in the field and searches.
 - No matches with words but no place, or with a place that exists: "No branch of BANK in STATE matches." and the text button "Search without the words".
 - A tool error (a sentence from the tool): that sentence.
 
