@@ -1,9 +1,10 @@
-// The three tools. The MCP server registers these handlers, and the page runs the same ones on
+// The four tools. The MCP server registers these handlers, and the page runs the same ones on
 // the same data, so what the page shows is what an assistant gets.
 
 import { z } from "zod";
 import { type Branch, type DataSource, findBank, findBranch } from "./dataset.ts";
 import { describeProblem, parseIfsc } from "./ifsc.ts";
+import { MAX_LIMIT, search, SearchError } from "./search.ts";
 
 export interface ToolResult {
   /** The answer as data, which the server also sends as structuredContent. */
@@ -38,8 +39,45 @@ const listInput = z.object({
     .describe("How many banks to return, largest first. Defaults to 20."),
 });
 
+const searchInput = z.object({
+  bank: z
+    .string()
+    .max(64)
+    .describe(
+      "The bank's four-letter code, for example HDFC, or part of its name if that names one bank.",
+    ),
+  state: z
+    .string()
+    .max(64)
+    .optional()
+    .describe("A state or union territory as the dataset spells it, for example MAHARASHTRA."),
+  place: z
+    .string()
+    .max(64)
+    .optional()
+    .describe("A city or district. It matches either field, exactly or as its first words."),
+  text: z
+    .string()
+    .max(64)
+    .optional()
+    .describe("Whole words that must all appear in the branch name or address."),
+  limit: z
+    .number()
+    .int()
+    .min(1)
+    .max(MAX_LIMIT)
+    .optional()
+    .describe("Branches per page, at most 50. Defaults to 10."),
+  cursor: z
+    .string()
+    .max(32)
+    .optional()
+    .describe("The next_cursor of the previous page, to get the page after it."),
+});
+
 export type IfscInput = z.infer<typeof ifscInput>;
 export type ListInput = z.infer<typeof listInput>;
+export type SearchInput = z.infer<typeof searchInput>;
 
 async function lookup(source: DataSource, { ifsc }: IfscInput): Promise<ToolResult> {
   const parsed = parseIfsc(ifsc);
@@ -111,6 +149,34 @@ async function listBanks(source: DataSource, { query, limit }: ListInput): Promi
   };
 }
 
+async function searchBranches(source: DataSource, input: SearchInput): Promise<ToolResult> {
+  const index = await source.index();
+  try {
+    const found = await search(source, input);
+    const page = found.hits.slice(found.offset, found.offset + found.limit);
+    return {
+      data: {
+        release: index.release.tag,
+        bank_code: found.bank.code,
+        bank_name: found.bank.name,
+        state: found.state,
+        place: found.place,
+        text: found.words.length ? found.words.join(" ") : null,
+        total_matches: found.hits.length,
+        offset: found.offset,
+        returned: page.length,
+        next_cursor: found.nextCursor,
+        files_read: found.filesRead,
+        files_in_bank: found.bank.chunks.length,
+        branches: page.map((h) => h.branch),
+      },
+    };
+  } catch (err) {
+    if (err instanceof SearchError) return { data: { bank: input.bank }, error: err.message };
+    throw err;
+  }
+}
+
 export const tools = {
   lookup_ifsc: {
     title: "Look up an IFSC",
@@ -132,6 +198,13 @@ export const tools = {
       "Lists the banks in the dataset with their four-letter codes and branch counts, largest first, optionally filtered by name or code.",
     inputSchema: listInput,
     handler: listBanks,
+  },
+  search_branches: {
+    title: "Search branches",
+    description:
+      "Finds a bank's branches by state, city or district, and words in the branch name or address. Results are ranked (branch name equal to the words or place first, then exact city or district matches, then by code) and paged with next_cursor.",
+    inputSchema: searchInput,
+    handler: searchBranches,
   },
 } as const;
 

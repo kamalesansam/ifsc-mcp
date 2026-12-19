@@ -19,6 +19,8 @@ export interface BankEntry {
   branches: number;
   /** The branch part of the first code in each chunk, in order. */
   chunks: string[];
+  /** The states the bank's branches are in, sorted; place file n belongs to states[n]. */
+  states: string[];
 }
 
 export interface DatasetStats {
@@ -78,9 +80,17 @@ export interface Branch {
   payment_systems: Record<PaymentSystem, boolean>;
 }
 
+/**
+ * One bank's places in one state: each city or district name the rows use, with the chunks that
+ * hold its branches, so a search reads only those chunks.
+ */
+export type PlaceFile = [place: string, chunks: number[]][];
+
 export interface DataSource {
   index(): Promise<DatasetIndex>;
   chunk(bank: string, n: number): Promise<Chunk>;
+  /** The place file for the bank's state with this position in its `states`. */
+  places(bank: string, state: number): Promise<PlaceFile>;
 }
 
 export function encodeSystems(systems: Record<PaymentSystem, boolean>): number {

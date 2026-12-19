@@ -1,4 +1,4 @@
-// The MCP server: the three tools from src/core/tools.ts, registered on one dataset.
+// The MCP server: the four tools from src/core/tools.ts, registered on one dataset.
 
 import { McpServer } from "@modelcontextprotocol/server";
 import { TOOL_NAMES, tools, toCallToolResult } from "./core/tools.ts";
