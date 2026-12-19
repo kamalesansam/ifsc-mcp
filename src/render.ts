@@ -156,3 +156,79 @@ export function formatDate(iso: string): string {
     timeZone: "UTC",
   }).format(new Date(`${iso}T00:00:00Z`));
 }
+
+/** The Bank select's options, largest first. */
+export function bankOptions(index: DatasetIndex, selected: string): string {
+  return index.banks
+    .toSorted((a, b) => b.branches - a.branches || (a.code < b.code ? -1 : 1))
+    .map(
+      (b) =>
+        `<option value="${b.code}"${b.code === selected ? " selected" : ""}>${esc(b.name ?? UNNAMED)} (${b.code})</option>`,
+    )
+    .join("");
+}
+
+export const ANY_STATE = "Any state";
+
+export function stateOptions(states: string[], selected: string | null): string {
+  return [`<option value="">${ANY_STATE}</option>`]
+    .concat(
+      states.map(
+        (s) => `<option value="${esc(s)}"${s === selected ? " selected" : ""}>${esc(s)}</option>`,
+      ),
+    )
+    .join("");
+}
+
+export const PAGE_ROWS = 5;
+
+/** Five counterfoils; a short page keeps its empty slots, hidden, so the section never changes height. */
+export function foundRows(branches: Branch[]): string {
+  const rows = branches.slice(0, PAGE_ROWS).map((b) => {
+    const place = b.city === b.district || b.district === "" ? b.city : `${b.city}, ${b.district}`;
+    return `<li class="found-row"><span class="found-head"><span class="found-code num" data-quoted>${esc(b.ifsc)}</span> <span data-quoted>${esc(b.branch)}</span></span><span class="found-place" data-quoted>${esc(place)}</span></li>`;
+  });
+  while (rows.length < PAGE_ROWS)
+    rows.push(
+      `<li class="found-row" data-empty aria-hidden="true"><span class="found-head">&nbsp;</span><span class="found-place">&nbsp;</span></li>`,
+    );
+  return rows.join("");
+}
+
+export interface SearchReply {
+  total_matches: number;
+  offset: number;
+  returned: number;
+  files_read: number;
+  files_in_bank: number;
+  next_cursor: string | null;
+  place: string | null;
+  state: string | null;
+  branches: Branch[];
+}
+
+/** The status sentence after a search that matched. */
+export function searchFound(reply: SearchReply, readPlaces: boolean): string {
+  const n = reply.total_matches;
+  const files = `Read ${int.format(reply.files_read)} of the bank's ${int.format(reply.files_in_bank)} ${reply.files_in_bank === 1 ? "file" : "files"}${readPlaces ? ", found through its list of places" : ""}.`;
+  return `${int.format(n)} ${n === 1 ? "branch matches" : "branches match"}. Showing ${int.format(reply.offset + 1)} to ${int.format(reply.offset + reply.returned)}. ${files}`;
+}
+
+export interface SearchArgs {
+  bank: string;
+  state?: string;
+  place?: string;
+  text?: string;
+  limit: number;
+  cursor?: string;
+}
+
+/** The call as an assistant makes it, for the Asked note. */
+export function searchAsked(args: SearchArgs): string {
+  const parts = (["bank", "state", "place", "text"] as const)
+    .filter((k) => args[k] !== undefined && args[k] !== "")
+    .map((k) => `${k} ${quoted(`"${args[k] ?? ""}"`)}`);
+  parts.push(`limit ${num(args.limit)}`);
+  if (args.cursor !== undefined) parts.push(`cursor ${quoted(`"${args.cursor}"`)}`);
+  return `Asked: search_branches with ${parts.join(", ")}.`;
+}

@@ -4,6 +4,7 @@ import { type Trace, traceLookup } from "./core/trace.ts";
 import { siteSource } from "./browser-source.ts";
 import { answered, asked, esc, int, slipRows, steps } from "./render.ts";
 import { FEATURED, SAMPLES } from "./samples.ts";
+import { startSearch } from "./search-page.ts";
 
 const $ = <T extends HTMLElement>(id: string): T => {
   const el = document.getElementById(id);
@@ -175,3 +176,5 @@ more.addEventListener("click", () => {
     ? "Show the largest twelve"
     : `Show all ${int.format(document.querySelectorAll(".reg-row").length)} banks`;
 });
+
+startSearch(source);
