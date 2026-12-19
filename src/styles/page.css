@@ -514,10 +514,10 @@ figcaption {
   border-width: var(--ring);
 }
 
-/* Held at its longest state: three lines and a row of text buttons. */
+/* Held at its longest state: three lines and two rows of text buttons, since three long place names wrap at 360 px. */
 .search-status {
   font-variant-numeric: tabular-nums;
-  min-block-size: calc(3 * var(--lh-ui) * 1em + var(--s1) + var(--hit));
+  min-block-size: calc(3 * var(--lh-ui) * 1em + var(--s1) + 2 * var(--hit));
 }
 
 .found {
@@ -525,8 +525,7 @@ figcaption {
   border-block: var(--hairline) solid var(--dark);
 }
 
-/* Room for a name on two lines and the place on one, so a page of short names or a short page keeps the list's height. */
-/* Room for a name on two lines and the place on one; the spare room falls at the foot of the row. A hairline of slack absorbs line-box rounding. */
+/* Room for a name on two lines and the place on one, so a page of short names or a short page keeps the list's height; the spare room falls at the foot of the row, and a hairline of slack absorbs line-box rounding. */
 .found-row {
   display: grid;
   align-content: start;

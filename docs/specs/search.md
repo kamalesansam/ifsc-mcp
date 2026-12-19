@@ -10,7 +10,7 @@ A new section between the dark band and the register, on the paper, in the same 
 
 1. h2 on two lines, one paragraph under it.
 2. The form, one field per row, each with its label above in 14 px 600: "Bank" (a select), "State" (a select), "City or district" (a text field) with a hint under it, "Words in the branch name or address" (a text field). Then the primary button "Search".
-3. The status line, held at the height of its longest state (three lines and a row of text buttons).
+3. The status line, held at the height of its longest state (three lines and two rows of text buttons, since three long place names wrap at 360 px).
 4. The results: an ordered list of five rows with hairlines between, each row a counterfoil: the code in 600 with tabular figures, then the branch name, and under them in 14 px the city and the district.
 5. The pager row: the text buttons "Next five" and "First five". A button that does not apply keeps its place and is hidden.
 6. Two notes in 14 px: the ranking rule, and the call as the assistant makes it.
