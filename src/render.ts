@@ -228,7 +228,7 @@ export function searchAsked(args: SearchArgs): string {
   const parts = (["bank", "state", "place", "text"] as const)
     .filter((k) => args[k] !== undefined && args[k] !== "")
     .map((k) => `${k} ${quoted(`"${args[k] ?? ""}"`)}`);
-  parts.push(`limit ${num(args.limit)}`);
+  parts.push(`limit&nbsp;${num(args.limit)}`);
   if (args.cursor !== undefined) parts.push(`cursor ${quoted(`"${args.cursor}"`)}`);
   return `Asked: search_branches with ${parts.join(", ")}.`;
 }
