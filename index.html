@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>ifsc-mcp: the branch behind every IFSC code</title>
-    <meta name="description" content="An MCP server that tells an AI assistant which bank branch an IFSC belongs to. Try the same three tools in your browser on {{branches}} branch codes." />
+    <meta name="description" content="An MCP server that tells an AI assistant which bank branch an IFSC belongs to. Try the same four tools in your browser on {{branches}} branch codes." />
     <meta property="og:title" content="ifsc-mcp: the branch behind every IFSC code" />
     <meta property="og:description" content="An MCP server for Indian bank branch lookups by IFSC, running in your browser on release {{release}} of the open dataset." />
     <meta property="og:image" content="https://kamalesansam.github.io/ifsc-mcp/og.png" />
@@ -27,7 +27,7 @@
     <main>
       <section class="col hero" aria-labelledby="title">
         <h1 id="title">The branch behind every IFSC code.</h1>
-        <p class="standfirst">An MCP server that tells an AI assistant which bank branch a code belongs to. The same three tools answer here, in your browser, from <span class="num">{{branches}}</span> branch codes.</p>
+        <p class="standfirst">An MCP server that tells an AI assistant which bank branch a code belongs to. The same four tools answer here, in your browser, from <span class="num">{{branches}}</span> branch codes.</p>
         <form class="form" id="form" novalidate>
           <label class="label" for="code">IFSC</label>
           <div class="boxes" id="boxes">
@@ -67,7 +67,45 @@
         </div>
       </section>
 
-      <section class="col sect" aria-labelledby="reg-title">
+      <section class="col sect search" aria-labelledby="search-title">
+        <h2 id="search-title">Find a branch without its code.</h2>
+        <p class="prose">Pick a bank and a place, and the fourth tool, search_branches, returns the branches there, ranked, five at a time. The page runs the same handler the server does, on the same files.</p>
+        <form class="fields" id="search-form" novalidate>
+          <div class="field">
+            <label class="label" for="s-bank">Bank</label>
+            <select id="s-bank" name="bank">{{bank-options}}</select>
+          </div>
+          <div class="field">
+            <label class="label" for="s-state">State</label>
+            <select id="s-state" name="state">{{state-options}}</select>
+          </div>
+          <div class="field">
+            <label class="label" for="s-place">City or district</label>
+            <input id="s-place" name="place" type="text" value="{{search-place}}" maxlength="64" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="s-place-hint" />
+            <p class="hint" id="s-place-hint">As the dataset spells it, for example PUNE. The first words of a name are enough.</p>
+          </div>
+          <div class="field">
+            <label class="label" for="s-text">Words in the branch name or address</label>
+            <input id="s-text" name="text" type="text" value="" maxlength="64" autocomplete="off" spellcheck="false" />
+          </div>
+          <div class="actions">
+            <button class="btn-primary" type="submit">Search</button>
+          </div>
+          <div class="status search-status" id="s-status" role="status">
+            <p id="s-status-text">{{search-status}}</p>
+            <div class="status-actions" id="s-status-actions" hidden></div>
+          </div>
+        </form>
+        <ol class="found" id="found" aria-label="Branches found">{{found-rows}}</ol>
+        <div class="pager">
+          <button class="textbtn" type="button" id="s-next" data-cursor="{{search-cursor}}">Next five</button>
+          <button class="textbtn" type="button" id="s-first" disabled>First five</button>
+        </div>
+        <p class="note">Ranking: a branch named exactly as searched comes first, then branches whose city or district is exactly the place, then the rest by code.</p>
+        <p class="note" id="s-asked">{{search-asked}}</p>
+      </section>
+
+      <section class="col sect rule" aria-labelledby="reg-title">
         <h2 id="reg-title">The register, bank by bank.</h2>
         <p class="prose">The data is release {{release}} of the open IFSC list that Razorpay builds from RBI's files, published on {{release-date}}. It holds <span class="num">{{branches}}</span> branch codes under <span class="num">{{banks}}</span> bank codes.</p>
         <p class="prose"><span class="num">{{run-by-other}}</span> branches use the code of a bank that does not run them. Most are co-operative banks that clear their payments through a larger bank, so their codes start with that bank's letters. The slip names both.</p>
@@ -94,8 +132,8 @@
             <p>Three tools over stdio, and this page running them.</p>
           </li>
           <li>
-            <a href="https://github.com/kamalesansam/ifsc-mcp/issues/1">Search branches</a>
-            <span class="state">Next</span>
+            <a href="https://github.com/kamalesansam/ifsc-mcp/pull/10">Search branches</a>
+            <span class="state">Shipped</span>
             <p>Find branches by bank, state and city, page by page.</p>
           </li>
           <li>

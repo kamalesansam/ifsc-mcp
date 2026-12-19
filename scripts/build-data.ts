@@ -63,14 +63,18 @@ const index = makeIndex({ ...RELEASE, sha256: ASSETS.byBank.sha256 }, banks, CHU
 await rm(OUT, { recursive: true, force: true });
 for (const bank of banks) {
   await mkdir(`${OUT}/${bank.entry.code}`, { recursive: true });
-  await Promise.all(
-    bank.chunks.map((chunk, n) =>
+  await Promise.all([
+    ...bank.chunks.map((chunk, n) =>
       writeFile(`${OUT}/${bank.entry.code}/${n}.json`, JSON.stringify(chunk)),
     ),
-  );
+    ...bank.places.map((file, n) =>
+      writeFile(`${OUT}/${bank.entry.code}/state-${n}.json`, JSON.stringify(file)),
+    ),
+  ]);
 }
 await writeFile(`${OUT}/index.json`, JSON.stringify(index));
 const files = banks.reduce((n, b) => n + b.chunks.length, 0);
+const placeFiles = banks.reduce((n, b) => n + b.places.length, 0);
 console.log(
-  `wrote ${index.branches} branches of ${index.banks.length} banks in ${files} chunks, release ${RELEASE.tag} (sha256 ${ASSETS.byBank.sha256.slice(0, 12)})`,
+  `wrote ${index.branches} branches of ${index.banks.length} banks in ${files} chunks and ${placeFiles} place files, release ${RELEASE.tag} (sha256 ${ASSETS.byBank.sha256.slice(0, 12)})`,
 );

@@ -1,11 +1,27 @@
 // Fills the slots in index.html at build time from the dataset, and fails the build when a
 // sentence written in words stops being true of the data.
 
-import { FEATURED, SAMPLES } from "./samples.ts";
+import { FEATURED, FEATURED_SEARCH, SAMPLES } from "./samples.ts";
 import { findBank, type DatasetIndex, type DataSource } from "./core/dataset.ts";
 import { parseIfsc } from "./core/ifsc.ts";
 import { traceLookup } from "./core/trace.ts";
-import { answered, asked, formatDate, int, registerRows, slipRows, steps } from "./render.ts";
+import { callTool } from "./core/tools.ts";
+import {
+  answered,
+  asked,
+  bankOptions,
+  formatDate,
+  foundRows,
+  int,
+  PAGE_ROWS,
+  registerRows,
+  searchAsked,
+  searchFound,
+  type SearchReply,
+  slipRows,
+  stateOptions,
+  steps,
+} from "./render.ts";
 
 export async function siteSlots(source: DataSource): Promise<Record<string, string>> {
   const index: DatasetIndex = await source.index();
@@ -24,6 +40,13 @@ export async function siteSlots(source: DataSource): Promise<Record<string, stri
     throw new Error("The register says some branches use another bank's code");
   if (index.stats.unnamedBranches === 0)
     throw new Error("The register says some branches carry no bank name");
+  const searchArgs = { ...FEATURED_SEARCH, limit: PAGE_ROWS };
+  const found = await callTool(source, "search_branches", searchArgs);
+  if (found.error !== undefined) throw new Error(`The featured search fails: ${found.error}`);
+  const reply = found.data as unknown as SearchReply;
+  if (reply.next_cursor === null) throw new Error("The featured search must fill more than a page");
+  const searchBank = findBank(index, FEATURED_SEARCH.bank);
+  if (!searchBank) throw new Error("The featured search's bank is missing");
   const boxes = [...FEATURED].map((c) => `<span class="box" data-c="${c}">${c}</span>`);
   return {
     featured: FEATURED,
@@ -42,6 +65,13 @@ export async function siteSlots(source: DataSource): Promise<Record<string, stri
     asked: asked(FEATURED),
     answered: answered(trace),
     "register-rows": registerRows(index),
+    "bank-options": bankOptions(index, FEATURED_SEARCH.bank),
+    "state-options": stateOptions(searchBank.states, FEATURED_SEARCH.state),
+    "search-place": FEATURED_SEARCH.place,
+    "found-rows": foundRows(reply.branches),
+    "search-status": searchFound(reply, true),
+    "search-asked": searchAsked(searchArgs),
+    "search-cursor": reply.next_cursor,
     "status-found": `Found in file ${int.format((trace.chunkIndex ?? 0) + 1)} of ${int.format(trace.bank?.chunks.length ?? 0)} for ${parsed.ifsc}.`,
   };
 }

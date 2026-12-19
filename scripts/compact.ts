@@ -1,7 +1,14 @@
 // Turns the upstream per-bank files into the compact index and chunks the tools read, checking
 // every row on the way. Kept apart from the download so the tests can run it on fixtures.
 
-import type { BankEntry, Chunk, DatasetIndex, Release, Row } from "../src/core/dataset.ts";
+import type {
+  BankEntry,
+  Chunk,
+  DatasetIndex,
+  PlaceFile,
+  Release,
+  Row,
+} from "../src/core/dataset.ts";
 import { encodeSystems } from "../src/core/dataset.ts";
 import { parseIfsc } from "../src/core/ifsc.ts";
 
@@ -26,6 +33,8 @@ export interface UpstreamBranch {
 export interface CompactBank {
   entry: BankEntry;
   chunks: Chunk[];
+  /** One place file per state, in the order of `entry.states`. */
+  places: PlaceFile[];
 }
 
 // A few upstream values are numbers (a MICR or a phone number written without quotes).
@@ -85,10 +94,55 @@ export function compactBank(
     });
     chunks.push({ names, rows });
   }
+  const { states, places } = placeFiles(chunks);
   return {
-    entry: { code, name, branches: parsed.length, chunks: chunks.map((c) => c.rows[0]?.[0] ?? "") },
+    entry: {
+      code,
+      name,
+      branches: parsed.length,
+      chunks: chunks.map((c) => c.rows[0]?.[0] ?? ""),
+      states,
+    },
     chunks,
+    places,
   };
+}
+
+const byText = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
+
+/**
+ * For each state the bank's rows name, every city and district value with the chunks that hold
+ * it. The release fills the two fields inconsistently (a town is in one, its district in the
+ * other, or both hold the same name), so a place is matched against both.
+ */
+export function placeFiles(chunks: Chunk[]): { states: string[]; places: PlaceFile[] } {
+  const byState = new Map<string, Map<string, Set<number>>>();
+  chunks.forEach((chunk, n) => {
+    for (const row of chunk.rows) {
+      const [, , , , city, district, state] = row;
+      let places = byState.get(state);
+      if (!places) {
+        places = new Map();
+        byState.set(state, places);
+      }
+      for (const place of new Set([city, district])) {
+        if (place === "") continue;
+        let at = places.get(place);
+        if (!at) {
+          at = new Set();
+          places.set(place, at);
+        }
+        at.add(n);
+      }
+    }
+  });
+  const states = [...byState.keys()].toSorted(byText);
+  const places = states.map((state) =>
+    [...(byState.get(state) ?? new Map<string, Set<number>>())]
+      .toSorted((a, b) => byText(a[0], b[0]))
+      .map(([place, at]): [string, number[]] => [place, [...at].toSorted((a, b) => a - b)]),
+  );
+  return { states, places };
 }
 
 /** The release's own list of codes: bank code to branch parts, where all-digit parts may be numbers. */

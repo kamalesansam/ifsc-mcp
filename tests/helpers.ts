@@ -39,6 +39,12 @@ export function memorySource(banks = fixtureBanks()): DataSource & { reads: stri
       if (!chunk) throw new Error(`no chunk ${bank}/${n}`);
       return chunk;
     },
+    places: async (bank, state) => {
+      reads.push(`${bank}/state-${state}`);
+      const file = banks.find((b) => b.entry.code === bank)?.places[state];
+      if (!file) throw new Error(`no place file ${bank}/state-${state}`);
+      return file;
+    },
   };
 }
 
@@ -47,6 +53,9 @@ export function writeDataDir(dir: string, banks = fixtureBanks()): void {
     mkdirSync(join(dir, bank.entry.code), { recursive: true });
     bank.chunks.forEach((chunk, n) =>
       writeFileSync(join(dir, bank.entry.code, `${n}.json`), JSON.stringify(chunk)),
+    );
+    bank.places.forEach((file, n) =>
+      writeFileSync(join(dir, bank.entry.code, `state-${n}.json`), JSON.stringify(file)),
     );
   }
   writeFileSync(join(dir, "index.json"), JSON.stringify(makeIndex(release, banks, 2)));

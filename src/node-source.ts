@@ -2,7 +2,7 @@
 
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import type { Chunk, DatasetIndex, DataSource } from "./core/dataset.ts";
+import type { Chunk, DatasetIndex, DataSource, PlaceFile } from "./core/dataset.ts";
 
 export function fileSource(dir: string): DataSource {
   let index: Promise<DatasetIndex> | undefined;
@@ -20,5 +20,6 @@ export function fileSource(dir: string): DataSource {
       }
       return c;
     },
+    places: (bank, state) => read<PlaceFile>(`${bank}/state-${state}.json`),
   };
 }

@@ -58,6 +58,10 @@ h3 {
   max-inline-size: var(--measure-prose);
 }
 
+.note {
+  overflow-wrap: anywhere;
+}
+
 .note,
 .hint,
 .status,
@@ -74,6 +78,7 @@ figcaption {
 
 .sect {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--s4);
   padding-block: var(--s6);
 }
@@ -477,4 +482,96 @@ figcaption {
   from {
     color: transparent;
   }
+}
+
+/* Branch search: a second form on the paper, one field per row, and the results as counterfoils. */
+.fields {
+  display: grid;
+  gap: var(--s3);
+}
+
+.field {
+  display: grid;
+  gap: var(--s1);
+  min-inline-size: 0;
+}
+
+.field select,
+.field input {
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: var(--control);
+  padding: 0 var(--s2);
+  border: var(--hairline) solid var(--dark);
+  border-radius: var(--radius-none);
+  background: var(--page);
+  color: var(--dark);
+  font: 400 1rem / 1.4 var(--font-ui);
+}
+
+.field input:focus-visible,
+.field select:focus-visible {
+  border-width: var(--ring);
+}
+
+/* Held at its longest state: three lines and two rows of text buttons, since three long place names wrap at 360 px. */
+.search-status {
+  font-variant-numeric: tabular-nums;
+  min-block-size: calc(3 * var(--lh-ui) * 1em + var(--s1) + 2 * var(--hit));
+}
+
+.found {
+  display: grid;
+  border-block: var(--hairline) solid var(--dark);
+}
+
+/* Room for a name on two lines and the place on one, so a page of short names or a short page keeps the list's height; the spare room falls at the foot of the row, and a hairline of slack absorbs line-box rounding. */
+.found-row {
+  display: grid;
+  align-content: start;
+  min-block-size: calc(2lh + var(--fs-small) * var(--lh-ui) + 2 * var(--s2) + var(--hairline));
+  padding-block: var(--s2);
+  overflow-wrap: anywhere;
+}
+
+.found-row + .found-row {
+  border-block-start: var(--hairline) solid var(--skeleton);
+}
+
+.found-row[data-empty] {
+  visibility: hidden;
+}
+
+.found-code {
+  font-weight: 600;
+}
+
+.found-place {
+  font-size: var(--fs-small);
+  line-height: var(--lh-ui);
+}
+
+.found.loading .found-row:not([data-empty]) > span {
+  color: transparent;
+  background: var(--skeleton);
+}
+
+.found.loading .found-row:not([data-empty]) > span * {
+  color: transparent;
+}
+
+/* The Asked note keeps room for its longest ordinary call, three lines at 360 px. */
+#s-asked {
+  min-block-size: calc(3 * var(--lh-ui) * 1em);
+}
+
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s4);
+}
+
+/* An offered name that wraps starts its lines at the column's edge, like every other line. */
+.status-actions .textbtn {
+  text-align: start;
 }
