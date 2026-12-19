@@ -190,3 +190,63 @@ Verdict: FAIL
 - Carried and still open in the spec: it says the h2 sets on two lines (it sets on one at 360, 390 and 1280) and asks for a hairline rule above the section (there is none; the section starts under the dark band). Update the spec text.
 - Carried: `--skeleton` as the hairline between result rows is not in DESIGN.md's role table; a no-results search in "any state" fetches every state place file of the bank (36 for SBIN); after a tool error `nextCursor` is not reset (not reachable from the form today).
 - The probe's 360 loop measures only names that fit on two rows; it has no case with the release's longest place names, which is why it passes D3.
+
+## Round 4, 2026-12-19
+
+Screenshots opened first (search-390.jpg, search-1280.jpg), then the sibling first screens in looks/ (board.png, ifsc-mcp-390.png, retrieval-bench-390.png), then the code, then the running build driven with Playwright at 360, 390 and 1280 px: 25 searches per width (featured; Bank of India WEST BENGAL "khzz", "gozz", "bhzz", "kh"; Punjab National Bank RAJASTHAN "ghzz" and BIHAR "bozz"; HDFC any state "puna"; SBIN any state "thx" and "sex"; HDFC MAHARASHTRA "puna"; PUNE with "zzzz"; SBIN with no state; SBIN KERALA munnar; BARB, CCBL, CBIN and PUNB in DADRA AND NAGAR HAVELI AND DAMAN AND DIU, with a place and with "zzzz"; CRUB, KAIJ and DICG, the longest bank names; SBIN UTTAR PRADESH LUCKNOW; SBIN any state "zzzz"), 300 pasted W, m and 0 in both fields then Search, typing without Search, a failed load (`**/data/**` aborted) from Search and from Next five, Try again, a slow load (every data fetch held 9.5 s), offline, a late SBIN answer held 4 s behind a later HDFC NAGPUR search, no JS, scripts held back 1.5 s, and a keyboard pass. The probe passes all 22 of its checks, run here. `check_demo.py` passes with 0 failures and 0 warnings. 53 of 53 tests pass (`npx vitest run`, including `tests/server.test.ts` and `tests/search.test.ts`).
+
+### Checklist
+
+- A1: PASS. No rule from 1 to 45 is breached. Every element in the section computes `box-shadow`, `text-shadow`, `background-image` and `backdrop-filter` as none and `font-style: normal`; no monospace; `font-synthesis: none`. Live numbers are tabular (`#s-status-text`, `.found-code`). Grep of the six files finds no em dash, emoji, TODO, gradient, italic or buzzword.
+- A2: PASS. Computed colours in the section are only rgb(17 52 42) `--dark`, rgb(235 240 231) `--page`, rgb(190 52 24) `--accent` and the `--skeleton` mix.
+- A3: PASS. Libre Caslon Display 400 for the h2 (30 px at 390, 44 at 1280), Atkinson Hyperlegible Next 400 and 600 elsewhere at 17 (18 at 1280), 16 and 14 px; the three shipped FontFaces read `loaded`. Sentence case, no italic, nothing under 14 px, live numbers tabular.
+- A4: PASS. Copy matches the spec, including the status sentences for each state. Dataset values are `data-quoted`. No buzzwords, em dashes or emojis.
+- A5: PASS. Real HDFC Pune branches are in the HTML, and every search runs on the release's files.
+- B1: PASS. search-390.jpg and search-1280.jpg are present and match the running build.
+- B2: PASS. `scrollWidth` stays 360, 390 and 1280 in every search above, including 64 unbroken characters in both fields (rightmost element edge 344 at 360, 374 at 390). Selects, inputs and Search are 48 px tall; Next five, First five, Try again, Search without the words and every offered place are 44 px or more. Gutters 16 px.
+- B3: PASS. No app-scheme links, no `localStorage` or `sessionStorage`.
+- B4: PASS. No viewport-height units in the section.
+- C1: PASS. Main JS 31,449 bytes gz (62 bytes over round 3); `check_demo.py` counts 31,626 bytes of script and 99,790 on first view. HTML 13,574 bytes gz.
+- C2: n/a. The section has no images.
+- C3: PASS. The only transition is `transform` on the primary button.
+- C4: PASS (accepted). Lighthouse mobile 100 in three runs, from the builder.
+- D1: PASS. With JS off the five rows, the status line and the Asked note are in the HTML. Section height with scripts held 1.5 s equals the height after they run: 1681.80 at 360, 1656.30 at 390, 1625.92 at 1280. Nothing waits at opacity 0.
+- D2: PASS. The section adds no motion; the global reduced-motion block covers the button.
+- D3: PASS. Round 3's failure is fixed: Bank of India WEST BENGAL "khzz", "gozz", "bhzz" and Punjab National Bank RAJASTHAN "ghzz" and BIHAR "bozz" now move the section 0.00 px at 360, 390 and 1280, and so do the other 20 searches at every width. `offer()` drops the names that would fall on a third row, so the button block never passes 88 px (two rows at 1280 hold two or three names; at 360 a wrapped name keeps the offer to one). The status text peaks at three lines (CCBL, CRUB, KAIJ, CBIN at 360 and 390). Loading: skeleton on at 150 ms (off at 100), text transparent on `--skeleton`, height 0.00. Slow: the 8 s sentence, height 0.00. Failure: "Could not load the branch lists." with KOCHI and MAIN kept and Try again re-running, also from Next five (which then shows 6 to 10). Offline: the featured rows stay and the failure sentence shows. A late SBIN answer is dropped; the HDFC NAGPUR rows and Asked note stay. Typing never searches.
+- D4: PASS. Hover and press only on the primary button and the text buttons.
+- E1: PASS. My interface pass on the changed files found nothing beyond E2's alignment finding, which is a design finding, not a code fault.
+- E2: FAIL. Critique of the 390 and 360 no-results states: when an offered place name wraps inside its button (Bank of India WEST BENGAL "khzz" and "gozz" at 360, Punjab National Bank BIHAR "bozz" at 360 and 390), its two lines are centred in a full-width button. `.textbtn` inherits the button's `text-align: center`; the lines start at 63 and 134 px ("KHAGENHAT VIA BIRPARADIST / JALPAIGURI"), 37 and 116 px, and 23 and 160 px, where every other line in the column starts at 16 px. It reads as a centred caption floating under the status line, not as a button that belongs to the sentence above it. The rest holds: heading, paragraph, form, stamp button, status, ruled counterfoils, pager and notes read in order, each place sits under its branch name, and the codes read clerical.
+- E3: PASS. Every control is labelled, the hint is tied with `aria-describedby`, the status is `role="status"`. Tabbing through: a 2 px accent outline at 2 px offset with `:focus-visible` on the selects, inputs, Search, Next five and the links after; text buttons also show the underline; inputs and selects take a 2 px border. Ink on paper 11.72:1, button text 4.91:1.
+- E4: n/a. The section writes no data. Every injected value goes through `esc()` or `textContent`.
+- F1: PASS. All eight criteria are met (below).
+- F2: PASS. No TODOs, placeholders, lorem ipsum or commented-out code in the six files.
+
+### Acceptance criteria
+
+1. PASS. Rows HDFC0000007 to HDFC0000103, the status line and "Asked: search_branches with bank "HDFC", state "MAHARASHTRA", place "PUNE", limit 5." are in the HTML with JS off; height equal with scripts held 1.5 s at 360, 390 and 1280.
+2. PASS. "2 branches match. Showing 1 to 2. Read 2 of the bank's 53 files, found through its list of places." with SBIN0008650 and SBIN0070135.
+3. PASS. Next five shows "Showing 6 to 10."; First five returns to 1 to 5, starting at HDFC0000007.
+4. PASS. "Places that begin with PU:" PULGAON, PUNE, PURNA; pressing PULGAON fills the field and finds 1 branch.
+5. PASS. A 300-character paste is capped at 64 in both fields; after Search nothing widens at 360 or 390.
+6. PASS. `tests/server.test.ts` compares the stdio server's and the page handler's replies for three search_branches calls and a cursor page; 53 of 53 tests pass, run here.
+7. PASS. No monospace, terminal window, italic or shadow. One accent, on Search and the focus ring only. Every control 44 px or more.
+8. PASS. `check_demo.py` passes, 0 failures and 0 warnings, run here. Lighthouse 100 accepted.
+
+Told apart: yes. Beside the six first screens nothing here could belong to another project: pale green paper, a short vermilion stamp button and hairline counterfoils with slashed-zero codes, against retrieval-bench's full-width yellow button and paper block in a dark band.
+
+Refined: yes. The Caslon Display h2 is fine and finished, the fittings are quiet, and the rows sit as units. Nothing reads as heavy or like a game. The one rough spot is the centred wrapped place button (E2).
+
+Verdict: FAIL
+
+1. Left-align the text of a text button whose label wraps. Add `text-align: start;` to `.textbtn` in `src/styles/base.css` (or to `.status-actions .textbtn` in `page.css` if the builder wants to keep it local). Re-check at 360 with Bank of India, WEST BENGAL, "khzz" and "gozz", and at 360 and 390 with Punjab National Bank, BIHAR, "bozz": both lines of the offered name must start at the column's 16 px edge, and the section must still move 0 px. This unblocks E2.
+
+### Notes (not failures)
+
+- The two-row trim works but is width-sensitive at the time of the search: a phone rotated from landscape to portrait after an offer can wrap the buttons onto a third row until the next search. Not reachable without a resize.
+- Values near the 64-character cap grow the Asked note, the last line of the section: 64 unbroken characters +97.95 px at 360 and 390 (+39.17 at 1280), and a 63-character words phrase with spaces +19.58 at 390; CCBL in DADRA AND NAGAR HAVELI AND DAMAN AND DIU with the state as the place and words +19.58. Nothing inside the section moves and nothing widens; real words of 12 to 22 characters hold the height.
+- At 360, an offer can hold only one name when that name wraps (KHAGENHAT VIA BIRPARADIST JALPAIGURI). It is what the spec now allows ("as many as fit on the two reserved rows").
+- The reserve under the one-line status at rest is about 140 px, and a no-results state leaves about 480 px of blank between the list's ink rules on the phone. Both follow the spec's fixed-height design.
+- Carried and still open in the spec text: it says the h2 sets on two lines (it sets on one at 360, 390 and 1280) and asks for a hairline rule above the section (there is none; `border-top: 0`, it starts under the dark band).
+- Carried: `--skeleton` as the hairline between result rows is not in DESIGN.md's role table; a no-results search in "any state" fetches every state place file of the bank (36 for SBIN); after a tool error `nextCursor` is not reset (not reachable from the form today).
+- The "Atkinson Hyperlegible Next Fallback" FontFaces read `error` in this headless Chromium (no local Arial here); the real faces load, so it affects only the swap in this environment. Not part of this section.
+- The probe passes D3 now, but it has no check for the alignment of a wrapped offered name; add one with Bank of India WEST BENGAL "khzz" at 360.

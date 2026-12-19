@@ -570,3 +570,8 @@ figcaption {
   flex-wrap: wrap;
   gap: 0 var(--s4);
 }
+
+/* An offered name that wraps starts its lines at the column's edge, like every other line. */
+.status-actions .textbtn {
+  text-align: start;
+}
