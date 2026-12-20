@@ -1,0 +1,85 @@
+# Looks for a newer dataset release every Monday. When there is one, it downloads it with retries,
+# checks it, compares it with the pinned release, and proposes the move with the reconciliation
+# report for a person to review. Nothing here merges.
+name: Sync
+
+on:
+  schedule:
+    - cron: "40 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: sync
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - id: sync
+        run: npm run sync
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - id: branch
+        name: Skip a release that is already proposed
+        if: steps.sync.outputs.changed == 'true'
+        env:
+          TAG: ${{ steps.sync.outputs.tag }}
+        run: |
+          pulls=$(gh pr list --head "sync/$TAG" --state all --json number --jq length)
+          issues=$(gh issue list --state all --limit 1000 --json title \
+            --jq "[.[] | select(.title == \"Review dataset release $TAG\")] | length")
+          if [ "$pulls" -gt 0 ] || [ "$issues" -gt 0 ]; then
+            echo "$TAG is already proposed."
+          else
+            echo "fresh=true" >> "$GITHUB_OUTPUT"
+          fi
+      # A pull request opened with the workflow's own token does not start CI, so its checks run here.
+      - name: Test and build on the new release
+        if: steps.branch.outputs.fresh == 'true'
+        run: |
+          npm test
+          npm run data
+          npm run build
+      - name: Propose the move
+        if: steps.branch.outputs.fresh == 'true'
+        env:
+          TAG: ${{ steps.sync.outputs.tag }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "sync/$TAG"
+          git add scripts/release.json reports
+          git commit -m "Move the dataset to release $TAG"
+          # Replaces a branch left by a run that stopped before it could propose it.
+          git push --force origin "sync/$TAG"
+          {
+            cat "reports/$TAG.md"
+            echo "- The tests and the page build pass on $TAG: [this run]($RUN)."
+            echo
+            echo "Before merging, bring the release and the counts in README.md up to date on this branch."
+          } > "$RUNNER_TEMP/body.md"
+          # A repository can forbid workflows to open pull requests. An issue asks for one instead.
+          if ! gh pr create --base main --head "sync/$TAG" \
+              --title "Move the dataset to release $TAG" --body-file "$RUNNER_TEMP/body.md"; then
+            {
+              echo "The release is checked and its branch is pushed, but the pull request could not be opened automatically. [Open it from the branch](${{ github.server_url }}/${{ github.repository }}/compare/main...sync/$TAG?expand=1)."
+              echo
+              cat "$RUNNER_TEMP/body.md"
+            } > "$RUNNER_TEMP/issue.md"
+            gh issue create --title "Review dataset release $TAG" --body-file "$RUNNER_TEMP/issue.md"
+          fi
