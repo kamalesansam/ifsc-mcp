@@ -11,24 +11,7 @@ import type {
 } from "../src/core/dataset.ts";
 import { encodeSystems } from "../src/core/dataset.ts";
 import { parseIfsc } from "../src/core/ifsc.ts";
-
-/** One branch as the upstream by-bank files give it. A few rows also carry lower-case upi or imps keys; the upper-case ones are read. */
-export interface UpstreamBranch {
-  BANK: string | null;
-  IFSC: string;
-  BRANCH: string;
-  ADDRESS: string;
-  CITY: string;
-  DISTRICT: string;
-  STATE: string;
-  MICR?: string | number | null;
-  CONTACT?: string | number | null;
-  SWIFT?: string | null;
-  UPI?: boolean;
-  RTGS?: boolean;
-  NEFT?: boolean;
-  IMPS?: boolean;
-}
+import type { UpstreamBranch } from "./schema.ts";
 
 export interface CompactBank {
   entry: BankEntry;

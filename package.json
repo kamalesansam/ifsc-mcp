@@ -18,7 +18,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "format:check": "oxfmt --check src scripts tests vite.config.ts"
+    "format:check": "oxfmt --check src scripts tests vite.config.ts",
+    "sync": "node scripts/sync.ts"
   },
   "dependencies": {
     "@fontsource/atkinson-hyperlegible-next": "^5.3.1",

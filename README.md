@@ -15,6 +15,7 @@ Every bank transfer in India names the receiving branch by its IFSC, an eleven-c
 - **Four tools.** `lookup_ifsc` returns the branch behind a code: the bank that runs it, branch name, address, city, district, state, MICR, phone, SWIFT and the payment systems it takes (UPI, RTGS, NEFT, IMPS). `validate_ifsc` says whether a string has the shape of an IFSC, names the rule it breaks if not, and whether the code exists. `list_banks` lists banks with their codes and branch counts, filtered by name or code. `search_branches` finds a bank's branches by state, city or district, and whole words in the branch name or address, ranked and paged with a cursor.
 - **Plain answers to bad input.** A malformed code gets one sentence naming the rule ("The fifth character is always a zero. This one is "O"."), and an unknown code says whether the bank or only the branch is missing, with the release it checked.
 - **A checked dataset.** `npm run data` downloads the pinned release, checks both files against the SHA-256 GitHub reports for them, checks every row, and checks that the codes match the release's own list exactly.
+- **A weekly sync.** Every Monday a workflow looks for a newer release. When there is one, it runs the same checks, compares every branch with the pinned release, and proposes the move with a reconciliation report. A person reviews and merges it.
 - **The same tools in the browser.** The page runs the same handlers on the same files, and shows the request and the reply an assistant exchanges.
 
 ## Results
@@ -26,6 +27,7 @@ Every bank transfer in India names the receiving branch by its IFSC, an eleven-c
 | Branches with no bank name in the release | 1,035 under 19 bank codes | `stats.unnamedBranches`, `stats.unnamedBanks` |
 | Files a lookup reads | the index (49,878 bytes, 7,481 gzipped) and one bank file of at most 500 rows (the largest, 111,873 bytes; the largest gzipped, 32,025 bytes) | measured on the build output, gzip level 6 |
 | Files a search reads | one place file per state searched (1,680 in all, the largest 43,530 bytes, 12,277 gzipped) and the bank files they name: 2 of SBI's 53 for Munnar in Kerala, 22 of HDFC Bank's 23 for Pune in Maharashtra, 48 of SBI's 53 for Lucknow in any state | `files_read` in the tool's reply, on release v2.0.62 |
+| What the newest release changed | from v2.0.61 to v2.0.62: 495 branches added, 38 removed, 428 changed in place | [`reports/v2.0.62.md`](reports/v2.0.62.md), rebuilt from both releases in CI by `npm run sync -- verify` |
 | Page script on first view | 31.8 KB gzipped | `vite build` |
 | Lighthouse mobile performance | 100 (largest paint 0.8 s), three runs | Lighthouse 13.9 on the local build, 2026-12-19 |
 
@@ -41,10 +43,14 @@ flowchart LR
   C --> E[The page<br>same handlers, fetch]
   F[src/core/tools.ts] --> D
   F --> E
+  S[scripts/sync.ts<br>every Monday] -->|newer release found,<br>checked and compared| R[A report and a moved pin,<br>proposed for review]
+  R --> B
 ```
 
 - **The dataset.** The release ships one JSON file per bank code (84 MB unpacked). The build sorts each bank's branches by code and writes them in files of up to 500 rows, with an index of banks, their counts and the first code of each file. A lookup reads the index, picks the file by binary search over those first codes, and finds the row by binary search inside it: one small file per lookup, in the server and in the browser alike.
-- **Checks on the data.** Every code must be well formed, filed under its own bank, and say the same code inside its row. The codes of all files together must equal the release's own `IFSC.json` list, both ways. The build stops on any failure. Some upstream values are numbers where text is expected (one phone number, written without quotes) and are kept as text; a few rows carry duplicate lower-case `upi` or `imps` keys, and the upper-case ones are read.
+- **Checks on the data.** Every code must be well formed, filed under its own bank, and say the same code inside its row. The codes of all files together must equal the release's own `IFSC.json` list, both ways. The build stops on any failure. Every row must also match a schema (`scripts/schema.ts`), so a field that is renamed, dropped or changes type stops the build with the codes of the first rows that broke. Some upstream values are numbers where text is expected (one phone number, written without quotes) and are kept as text; a few rows carry duplicate lower-case `upi` or `imps` keys, and the upper-case ones are read.
+- **The sync.** The pin is one file, `scripts/release.json`: a tag, two addresses, two SHA-256 digests. `npm run sync` asks GitHub for the newest release and compares the tags number by number. A newer one is downloaded with up to five tries and growing waits (a dropped connection, a 429, a 5xx and a damaged file are tried again, a 404 is not), then goes through the same loading code as the build. The comparison is made on the values the tools return, so the report says what changes for a caller: branches added and removed, and changed by field and by bank. It opens with what a reviewer should look at first, such as a bank that lost more than 1 branch in 100 (1 in 20 for a bank with fewer than 100). If the files behind the pinned tag are ever replaced, the sync fails and says so.
+- **Why it proposes and never merges.** A release can be well formed and still wrong. The checks cover the form, and a person covers the rest. A repository can forbid workflows to open pull requests, as this one does today, so the workflow then opens an issue with the report and a link to the pushed branch.
 - **Search.** For each bank and state the build also writes a place file: every city and district value the rows use, with the bank files that hold it. `search_branches` resolves the bank (a four-letter code, or part of a name that names one bank), reads the place file of the state, or of every state when none is given, and then only the bank files those places name. The release fills the city and district fields inconsistently (a town in one, its district in the other, or the same name in both), so a place matches either field, exactly or as its first words ("BANGALORE" matches "BANGALORE URBAN", not "BANGALOREAN"). Words match whole words of the branch name and address.
 - **Ranking.** Each match scores 4 when its branch name is the searched words (or the place, when no words are given), 1 when the name begins with them, and 2 more when its city or district is the place exactly. Higher scores come first, and ties go by code, so the order is the same on every call. `tests/search.test.ts` pins the order on a seven-branch test bank.
 - **Paging.** A page holds up to 50 branches (10 by default). `next_cursor` carries the offset and a hash of the search, so a cursor taken to a different search is refused with a sentence instead of returning the wrong rows.
@@ -67,7 +73,8 @@ The page follows [`DESIGN.md`](DESIGN.md): the bank form, with the code in eleve
 
 ```bash
 npm ci
-npm test            # parser, compaction, tools, search, and the stdio server through the MCP client
+npm test            # parser, compaction, tools, search, the sync, and the stdio server through the MCP client
+npm run sync        # look for a newer release; compare two with: npm run sync -- compare v2.0.61 v2.0.62
 npm run data        # download release v2.0.62, check SHA-256 and every row, write public/data
 npm run serve       # the MCP server over stdio, on public/data
 npm run dev         # the page at http://localhost:5173/ifsc-mcp/
@@ -83,8 +90,7 @@ To use the server from an MCP client, run `node src/server.ts` from this folder 
 
 ## What is next
 
-Shipped: [#6](https://github.com/kamalesansam/ifsc-mcp/pull/6) the lookup tools and the page, [#10](https://github.com/kamalesansam/ifsc-mcp/pull/10) `search_branches` and the page's search.
+Shipped: [#6](https://github.com/kamalesansam/ifsc-mcp/pull/6) the lookup tools and the page, [#10](https://github.com/kamalesansam/ifsc-mcp/pull/10) `search_branches` and the page's search, [#12](https://github.com/kamalesansam/ifsc-mcp/pull/12) the weekly sync and its report. No release newer than v2.0.62 exists yet, so the sync has not proposed one.
 
-1. [#4](https://github.com/kamalesansam/ifsc-mcp/issues/4) A weekly sync that detects a new release, retries, verifies and opens a reconciliation pull request.
-2. [#3](https://github.com/kamalesansam/ifsc-mcp/issues/3) `npx` from a clean folder, with client config examples.
-3. [#5](https://github.com/kamalesansam/ifsc-mcp/issues/5) Contract tests from recorded JSON-RPC sessions, and property tests for validation.
+1. [#3](https://github.com/kamalesansam/ifsc-mcp/issues/3) `npx` from a clean folder, with client config examples.
+2. [#5](https://github.com/kamalesansam/ifsc-mcp/issues/5) Contract tests from recorded JSON-RPC sessions, and property tests for validation.

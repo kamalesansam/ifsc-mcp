@@ -1,5 +1,6 @@
 # Runs the checks on every pull request: lint, types, tests (including the real stdio server
-# driven by the MCP client), the dataset build from the pinned release, and the page build.
+# driven by the MCP client), the reports rebuilt from their two releases, the dataset build from
+# the pinned release, and the page build.
 name: CI
 
 on:
@@ -24,5 +25,6 @@ jobs:
       - run: npm run format:check
       - run: npm run typecheck
       - run: npm test
+      - run: npm run sync -- verify
       - run: npm run data
       - run: npm run build
