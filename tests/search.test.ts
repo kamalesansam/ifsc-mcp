@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { compactBank, placeFiles, type UpstreamBranch } from "../scripts/compact.ts";
+import { compactBank, placeFiles } from "../scripts/compact.ts";
+import type { UpstreamBranch } from "../scripts/schema.ts";
 import { beginsWith, fold, resolveBank, score, search } from "../src/core/search.ts";
 import { callTool } from "../src/core/tools.ts";
 import { fixtureBanks, memorySource } from "./helpers.ts";
@@ -17,11 +18,19 @@ function row(
     BANK: "Test Bank",
     IFSC: code,
     BRANCH: branch,
+    CENTRE: district,
     ADDRESS: address,
     CITY: city,
     DISTRICT: district,
     STATE: "KARNATAKA",
+    ISO3166: "IN-KA",
+    MICR: null,
+    CONTACT: null,
+    SWIFT: null,
+    UPI: false,
+    RTGS: false,
     NEFT: true,
+    IMPS: false,
   };
 }
 const test = compactBank(

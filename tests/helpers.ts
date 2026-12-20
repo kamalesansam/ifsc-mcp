@@ -1,11 +1,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import {
-  compactBank,
-  makeIndex,
-  type CompactBank,
-  type UpstreamBranch,
-} from "../scripts/compact.ts";
+import { compactBank, makeIndex, type CompactBank } from "../scripts/compact.ts";
+import type { UpstreamBranch } from "../scripts/schema.ts";
 import type { DatasetIndex, DataSource } from "../src/core/dataset.ts";
 
 // Real rows from release v2.0.62 (MIT): three State Bank of India branches, one with a phone
