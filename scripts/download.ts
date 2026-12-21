@@ -1,7 +1,7 @@
 // Fetching with retries. Failures that can pass (no connection, a timeout, 408, 429, 5xx, a file
 // that arrives damaged) are tried again with growing waits; a 404 is not.
 
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { Asset } from "./source.ts";
@@ -87,7 +87,9 @@ export async function fetchAsset(
     options,
   );
   await mkdir(cacheDir, { recursive: true });
-  await writeFile(`${path}.part`, bytes);
-  await rename(`${path}.part`, path);
+  // A name of its own, so two downloads at once never write the same file.
+  const part = `${path}.${randomUUID()}.part`;
+  await writeFile(part, bytes);
+  await rename(part, path);
   return bytes;
 }

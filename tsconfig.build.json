@@ -1,0 +1,11 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "rootDir": ".",
+    "outDir": "build",
+    "resolveJsonModule": true,
+    "types": ["node"]
+  },
+  "include": ["src/server.ts", "scripts/release.json"]
+}
