@@ -27,6 +27,7 @@
     "preview": "vite preview",
     "format:check": "oxfmt --check src scripts tests vite.config.ts",
     "sync": "node scripts/sync.ts",
+    "record": "node scripts/record.ts",
     "check:npx": "node scripts/check-npx.ts"
   },
   "dependencies": {
@@ -38,6 +39,7 @@
     "@fontsource/libre-caslon-display": "^5.3.1",
     "@modelcontextprotocol/client": "^2.5.0",
     "@types/node": "^26.6.12",
+    "fast-check": "^5.0.1",
     "oxfmt": "^0.83.0",
     "oxlint": "^1.98.0",
     "typescript": "^7.0.2",

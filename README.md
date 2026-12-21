@@ -102,6 +102,8 @@ flowchart LR
 - **Paging.** A page holds up to 50 branches (10 by default). `next_cursor` carries the offset and a hash of the search, so a cursor taken to a different search is refused with a sentence instead of returning the wrong rows.
 - **The bank's name.** A bank code is named after the name most of its branches carry, since co-operative banks share codes with their sponsor bank. Where the release names no bank at all, the tools return `null` and the page says "Not named in this release" rather than guess.
 - **The tools.** `src/core/tools.ts` holds each tool's title, description, zod input schema and handler. The server registers them with the MCP TypeScript SDK v2 (`src/mcp.ts`), and the page calls the same handlers through `callTool`, which validates arguments with the same schema.
+- **Recorded sessions.** `tests/sessions` holds whole JSON-RPC sessions with the server on a small dataset of real rows: one that opens with `initialize` (protocol 2025-11-25), one in the 2026-07-28 protocol, which has no handshake, and one of mistakes, such as a missing argument or a tool that does not exist. `tests/contract.test.ts` sends each message again and fails on any difference in any reply, tool descriptions included, since an assistant reads those to choose a tool. A change that is meant is recorded with `npm run record` and reviewed as a diff.
+- **Generated codes.** `tests/ifsc.property.test.ts` makes codes from the rules and checks that each one parses, that any one changed character is blamed on the right rule and position, and that a missing or extra character is refused for its length.
 - **One answer, two paths.** `tests/server.test.ts` starts the real server over stdio, connects the SDK's client to it, and checks that its replies equal the page's handlers' replies for the same calls, errors included.
 
 Why these tools:
@@ -120,6 +122,7 @@ The page follows [`DESIGN.md`](DESIGN.md): the bank form, with the code in eleve
 ```bash
 npm ci
 npm test            # parser, compaction, tools, search, the sync, and the stdio server through the MCP client
+npm run record      # play tests/sessions to the server and record its replies again
 npm run sync        # look for a newer release; compare two with: npm run sync -- compare v2.0.61 v2.0.62
 npm run data        # download release v2.0.62, check SHA-256 and every row, write public/data
 npm run serve       # the MCP server over stdio; fetches the dataset into your cache on the first start
@@ -138,6 +141,7 @@ Set `IFSC_DATA_DIR` to read the dataset from a folder of your own, such as `publ
 
 ## What is next
 
-Shipped: [#6](https://github.com/kamalesansam/ifsc-mcp/pull/6) the lookup tools and the page, [#10](https://github.com/kamalesansam/ifsc-mcp/pull/10) `search_branches` and the page's search, [#12](https://github.com/kamalesansam/ifsc-mcp/pull/12) the weekly sync and its report, [#14](https://github.com/kamalesansam/ifsc-mcp/pull/14) the `npx` command. No release newer than v2.0.62 exists yet, so the sync has not proposed one.
+Shipped: [#6](https://github.com/kamalesansam/ifsc-mcp/pull/6) the lookup tools and the page, [#10](https://github.com/kamalesansam/ifsc-mcp/pull/10) `search_branches` and the page's search, [#12](https://github.com/kamalesansam/ifsc-mcp/pull/12) the weekly sync and its report, [#14](https://github.com/kamalesansam/ifsc-mcp/pull/14) the `npx` command, [#15](https://github.com/kamalesansam/ifsc-mcp/pull/15) the recorded sessions and generated codes. No release newer than v2.0.62 exists yet, so the sync has not proposed one.
 
-1. [#5](https://github.com/kamalesansam/ifsc-mcp/issues/5) Contract tests from recorded JSON-RPC sessions, and property tests for validation.
+1. [#13](https://github.com/kamalesansam/ifsc-mcp/issues/13) A passbook of releases on the page, from the reconciliation reports.
+2. [#11](https://github.com/kamalesansam/ifsc-mcp/issues/11) Faster searches: a bank's files read in parallel.
