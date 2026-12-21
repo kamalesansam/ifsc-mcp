@@ -17,9 +17,7 @@ export async function writeData(
     const folder = join(dir, bank.entry.code);
     await mkdir(folder, { recursive: true });
     await Promise.all([
-      ...bank.chunks.map((chunk, n) =>
-        writeFile(join(folder, `${n}.json`), JSON.stringify(chunk)),
-      ),
+      ...bank.chunks.map((chunk, n) => writeFile(join(folder, `${n}.json`), JSON.stringify(chunk))),
       ...bank.places.map((file, n) =>
         writeFile(join(folder, `state-${n}.json`), JSON.stringify(file)),
       ),

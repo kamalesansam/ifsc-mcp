@@ -6,6 +6,51 @@ An MCP server that tells an AI assistant which bank branch an IFSC belongs to, b
 
 ![The ifsc-mcp page: the code SBIN0000001 in eleven boxes, with the Look up button under it](public/og.png)
 
+## Use it
+
+With Node 24 or newer, any MCP client can start the server with one command and no clone:
+
+```bash
+npx --yes --allow-git=root github:kamalesansam/ifsc-mcp
+```
+
+`--allow-git=root` lets npm 12 install a package from GitHub, which it refuses by default. npm 11 runs the command with or without it.
+
+**Claude Code**
+
+```bash
+claude mcp add ifsc -- npx --yes --allow-git=root github:kamalesansam/ifsc-mcp
+```
+
+**Claude Desktop** (`claude_desktop_config.json`) and **Cursor** (`.cursor/mcp.json`)
+
+```json
+{
+  "mcpServers": {
+    "ifsc": {
+      "command": "npx",
+      "args": ["--yes", "--allow-git=root", "github:kamalesansam/ifsc-mcp"]
+    }
+  }
+}
+```
+
+**VS Code** (`.vscode/mcp.json`)
+
+```json
+{
+  "servers": {
+    "ifsc": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["--yes", "--allow-git=root", "github:kamalesansam/ifsc-mcp"]
+    }
+  }
+}
+```
+
+The first start fetches the pinned dataset release (12.7 MB), checks it, and keeps it in your cache folder (`~/Library/Caches/ifsc-mcp` on macOS, `~/.cache/ifsc-mcp` on Linux, `%LOCALAPPDATA%\ifsc-mcp\Cache` on Windows), about 38 MB on disk. The server answers the client while that runs, and a tool call made early waits for it. Later starts read the kept copy. Delete the folder to remove it.
+
 ## Why
 
 Every bank transfer in India names the receiving branch by its IFSC, an eleven-character code. Ask a language model which branch a code belongs to and it may answer from memory, with a branch that has moved, merged or never existed. A tool can answer from the published list instead, say which release of the list it read, and say plainly when a code is not in it. This server is that tool, over the Model Context Protocol, so any MCP client can call it.
@@ -49,6 +94,7 @@ flowchart LR
 
 - **The dataset.** The release ships one JSON file per bank code (84 MB unpacked). The build sorts each bank's branches by code and writes them in files of up to 500 rows, with an index of banks, their counts and the first code of each file. A lookup reads the index, picks the file by binary search over those first codes, and finds the row by binary search inside it: one small file per lookup, in the server and in the browser alike.
 - **Checks on the data.** Every code must be well formed, filed under its own bank, and say the same code inside its row. The codes of all files together must equal the release's own `IFSC.json` list, both ways. The build stops on any failure. Every row must also match a schema (`scripts/schema.ts`), so a field that is renamed, dropped or changes type stops the build with the codes of the first rows that broke. Some upstream values are numbers where text is expected (one phone number, written without quotes) and are kept as text; a few rows carry duplicate lower-case `upi` or `imps` keys, and the upper-case ones are read.
+- **The first start.** npm does not run TypeScript inside `node_modules`, so `prepare` compiles the server when npm installs it. The server connects first and fetches the dataset second, because a client gives up on a server that is slow to answer. It uses the same download, digest and row checks as the page's build, writes to a staging folder and renames it once, so a stopped start leaves nothing half written and two servers starting together end with one good copy. If the download fails, the tool call says why and the next call tries again.
 - **The sync.** The pin is one file, `scripts/release.json`: a tag, two addresses, two SHA-256 digests. `npm run sync` asks GitHub for the newest release and compares the tags number by number. A newer one is downloaded with up to five tries and growing waits (a dropped connection, a 429, a 5xx and a damaged file are tried again, a 404 is not), then goes through the same loading code as the build. The comparison is made on the values the tools return, so the report says what changes for a caller: branches added and removed, and changed by field and by bank. It opens with what a reviewer should look at first, such as a bank that lost more than 1 branch in 100 (1 in 20 for a bank with fewer than 100). If the files behind the pinned tag are ever replaced, the sync fails and says so.
 - **Why it proposes and never merges.** A release can be well formed and still wrong. The checks cover the form, and a person covers the rest. A repository can forbid workflows to open pull requests, as this one does today, so the workflow then opens an issue with the report and a link to the pushed branch.
 - **Search.** For each bank and state the build also writes a place file: every city and district value the rows use, with the bank files that hold it. `search_branches` resolves the bank (a four-letter code, or part of a name that names one bank), reads the place file of the state, or of every state when none is given, and then only the bank files those places name. The release fills the city and district fields inconsistently (a town in one, its district in the other, or the same name in both), so a place matches either field, exactly or as its first words ("BANGALORE" matches "BANGALORE URBAN", not "BANGALOREAN"). Words match whole words of the branch name and address.
@@ -61,7 +107,7 @@ flowchart LR
 Why these tools:
 
 - **MCP TypeScript SDK v2** (`@modelcontextprotocol/server`), the current stable line, with `serveStdio` for the transport and zod 4 schemas, which the SDK turns into the JSON Schema clients see in `tools/list`.
-- **TypeScript, strict, on Node 26.** One language for the server, the build and the page; Node runs the TypeScript directly.
+- **TypeScript, strict, on Node 26.** One language for the server, the build and the page. Node runs the TypeScript directly in this repo, and the installed server runs on Node 24 too.
 - **No search index or database.** 183,214 rows in sorted files answer an exact lookup with two binary searches, and the place files narrow a search to the bank files that can match; a database would add a service to run, and the page could not use it. The cost shows in big cities: Lucknow is in 48 of SBI's 53 files, because codes are not sorted by place.
 - **Vite and Vitest** build the page and run the tests; the build writes the featured lookup and the register into the HTML from the dataset, so the first view needs no data request.
 
@@ -76,11 +122,13 @@ npm ci
 npm test            # parser, compaction, tools, search, the sync, and the stdio server through the MCP client
 npm run sync        # look for a newer release; compare two with: npm run sync -- compare v2.0.61 v2.0.62
 npm run data        # download release v2.0.62, check SHA-256 and every row, write public/data
-npm run serve       # the MCP server over stdio, on public/data
+npm run serve       # the MCP server over stdio; fetches the dataset into your cache on the first start
 npm run dev         # the page at http://localhost:5173/ifsc-mcp/
 ```
 
-To use the server from an MCP client, run `node src/server.ts` from this folder (Node 26) after `npm run data`. Set `IFSC_DATA_DIR` to read the dataset from another folder. A one-command `npx` entry is [#3](https://github.com/kamalesansam/ifsc-mcp/issues/3).
+Set `IFSC_DATA_DIR` to read the dataset from a folder of your own, such as `public/data`.
+
+`npm run check:npx -- github:kamalesansam/ifsc-mcp#<commit>` runs the `npx` command from an empty folder with an empty home and npm cache, looks up a branch through the MCP client, and starts it again to see that the dataset was kept. CI runs it on every pull request, on Node 24 and 26 and with npm 12.
 
 ## Data and licences
 
@@ -90,7 +138,6 @@ To use the server from an MCP client, run `node src/server.ts` from this folder 
 
 ## What is next
 
-Shipped: [#6](https://github.com/kamalesansam/ifsc-mcp/pull/6) the lookup tools and the page, [#10](https://github.com/kamalesansam/ifsc-mcp/pull/10) `search_branches` and the page's search, [#12](https://github.com/kamalesansam/ifsc-mcp/pull/12) the weekly sync and its report. No release newer than v2.0.62 exists yet, so the sync has not proposed one.
+Shipped: [#6](https://github.com/kamalesansam/ifsc-mcp/pull/6) the lookup tools and the page, [#10](https://github.com/kamalesansam/ifsc-mcp/pull/10) `search_branches` and the page's search, [#12](https://github.com/kamalesansam/ifsc-mcp/pull/12) the weekly sync and its report, [#14](https://github.com/kamalesansam/ifsc-mcp/pull/14) the `npx` command. No release newer than v2.0.62 exists yet, so the sync has not proposed one.
 
-1. [#3](https://github.com/kamalesansam/ifsc-mcp/issues/3) `npx` from a clean folder, with client config examples.
-2. [#5](https://github.com/kamalesansam/ifsc-mcp/issues/5) Contract tests from recorded JSON-RPC sessions, and property tests for validation.
+1. [#5](https://github.com/kamalesansam/ifsc-mcp/issues/5) Contract tests from recorded JSON-RPC sessions, and property tests for validation.
