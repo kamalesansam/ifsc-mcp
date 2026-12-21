@@ -1,0 +1,476 @@
+{
+  "about": "A client of the 2026-07-28 protocol, which has no handshake: it asks what the server is, lists the tools and calls each one.",
+  "exchanges": [
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "server/discover",
+        "params": {
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "recorded-session",
+              "version": "1.0.0"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      },
+      "reply": {
+        "result": {
+          "supportedVersions": ["2026-07-28"],
+          "capabilities": {
+            "tools": {
+              "listChanged": true
+            }
+          },
+          "resultType": "complete",
+          "ttlMs": 0,
+          "cacheScope": "private",
+          "_meta": {
+            "io.modelcontextprotocol/serverInfo": {
+              "name": "ifsc-mcp",
+              "version": "0.1.0"
+            }
+          }
+        },
+        "jsonrpc": "2.0",
+        "id": 1
+      }
+    },
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "id": 2,
+        "method": "tools/list",
+        "params": {
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "recorded-session",
+              "version": "1.0.0"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      },
+      "reply": {
+        "result": {
+          "tools": [
+            {
+              "name": "lookup_ifsc",
+              "title": "Look up an IFSC",
+              "description": "Returns the bank branch behind an IFSC: the bank that runs it, branch name, address, city, district, state, MICR, contact, SWIFT and which payment systems it takes (UPI, RTGS, NEFT, IMPS).",
+              "inputSchema": {
+                "type": "object",
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "properties": {
+                  "ifsc": {
+                    "type": "string",
+                    "maxLength": 64,
+                    "description": "The 11-character IFSC, for example SBIN0000001. Spaces and lower case are accepted."
+                  }
+                },
+                "required": ["ifsc"]
+              }
+            },
+            {
+              "name": "validate_ifsc",
+              "title": "Check an IFSC",
+              "description": "Says whether a string has the shape of an IFSC, which rule it breaks if not, whether its bank code is known, and whether the code exists in the dataset.",
+              "inputSchema": {
+                "type": "object",
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "properties": {
+                  "ifsc": {
+                    "type": "string",
+                    "maxLength": 64,
+                    "description": "The 11-character IFSC, for example SBIN0000001. Spaces and lower case are accepted."
+                  }
+                },
+                "required": ["ifsc"]
+              }
+            },
+            {
+              "name": "list_banks",
+              "title": "List banks",
+              "description": "Lists the banks in the dataset with their four-letter codes and branch counts, largest first, optionally filtered by name or code.",
+              "inputSchema": {
+                "type": "object",
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "properties": {
+                  "query": {
+                    "description": "Part of a bank's name or the start of its four-letter code. Leave out to list every bank.",
+                    "type": "string",
+                    "maxLength": 64
+                  },
+                  "limit": {
+                    "description": "How many banks to return, largest first. Defaults to 20.",
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 300
+                  }
+                }
+              }
+            },
+            {
+              "name": "search_branches",
+              "title": "Search branches",
+              "description": "Finds a bank's branches by state, city or district, and words in the branch name or address. Results are ranked (branch name equal to the words or place first, then exact city or district matches, then by code) and paged with next_cursor.",
+              "inputSchema": {
+                "type": "object",
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "properties": {
+                  "bank": {
+                    "type": "string",
+                    "maxLength": 64,
+                    "description": "The bank's four-letter code, for example HDFC, or part of its name if that names one bank."
+                  },
+                  "state": {
+                    "description": "A state or union territory as the dataset spells it, for example MAHARASHTRA.",
+                    "type": "string",
+                    "maxLength": 64
+                  },
+                  "place": {
+                    "description": "A city or district. It matches either field, exactly or as its first words.",
+                    "type": "string",
+                    "maxLength": 64
+                  },
+                  "text": {
+                    "description": "Whole words that must all appear in the branch name or address.",
+                    "type": "string",
+                    "maxLength": 64
+                  },
+                  "limit": {
+                    "description": "Branches per page, at most 50. Defaults to 10.",
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 50
+                  },
+                  "cursor": {
+                    "description": "The next_cursor of the previous page, to get the page after it.",
+                    "type": "string",
+                    "maxLength": 32
+                  }
+                },
+                "required": ["bank"]
+              }
+            }
+          ],
+          "resultType": "complete",
+          "ttlMs": 0,
+          "cacheScope": "private",
+          "_meta": {
+            "io.modelcontextprotocol/serverInfo": {
+              "name": "ifsc-mcp",
+              "version": "0.1.0"
+            }
+          }
+        },
+        "jsonrpc": "2.0",
+        "id": 2
+      }
+    },
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "id": 3,
+        "method": "tools/call",
+        "params": {
+          "name": "lookup_ifsc",
+          "arguments": {
+            "ifsc": "hdfc 0caacob"
+          },
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "recorded-session",
+              "version": "1.0.0"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      },
+      "reply": {
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"ifsc\":\"HDFC0CAACOB\",\"bank\":\"Akhand Anand Co.op Bank\",\"bank_code\":\"HDFC\",\"branch\":\"Akhand Anand Co.op Bank IMPS\",\"address\":\"NEAR ANATH BALASHRAM, KATARGAM SURAT.395004\",\"city\":\"MUMBAI\",\"district\":\"SURAT\",\"state\":\"MAHARASHTRA\",\"micr\":\"395002437\",\"contact\":\"+912612536772\",\"swift\":\"HDFCINBB\",\"payment_systems\":{\"upi\":true,\"rtgs\":true,\"neft\":true,\"imps\":true},\"release\":\"v2.0.62\"}"
+            }
+          ],
+          "structuredContent": {
+            "ifsc": "HDFC0CAACOB",
+            "bank": "Akhand Anand Co.op Bank",
+            "bank_code": "HDFC",
+            "branch": "Akhand Anand Co.op Bank IMPS",
+            "address": "NEAR ANATH BALASHRAM, KATARGAM SURAT.395004",
+            "city": "MUMBAI",
+            "district": "SURAT",
+            "state": "MAHARASHTRA",
+            "micr": "395002437",
+            "contact": "+912612536772",
+            "swift": "HDFCINBB",
+            "payment_systems": {
+              "upi": true,
+              "rtgs": true,
+              "neft": true,
+              "imps": true
+            },
+            "release": "v2.0.62"
+          },
+          "resultType": "complete",
+          "_meta": {
+            "io.modelcontextprotocol/serverInfo": {
+              "name": "ifsc-mcp",
+              "version": "0.1.0"
+            }
+          }
+        },
+        "jsonrpc": "2.0",
+        "id": 3
+      }
+    },
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "id": 4,
+        "method": "tools/call",
+        "params": {
+          "name": "lookup_ifsc",
+          "arguments": {
+            "ifsc": "SBINO000001"
+          },
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "recorded-session",
+              "version": "1.0.0"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      },
+      "reply": {
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "The fifth character is always a zero. This one is \"O\"."
+            }
+          ],
+          "isError": true,
+          "resultType": "complete",
+          "_meta": {
+            "io.modelcontextprotocol/serverInfo": {
+              "name": "ifsc-mcp",
+              "version": "0.1.0"
+            }
+          }
+        },
+        "jsonrpc": "2.0",
+        "id": 4
+      }
+    },
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "id": 5,
+        "method": "tools/call",
+        "params": {
+          "name": "validate_ifsc",
+          "arguments": {
+            "ifsc": "SBIN0000001"
+          },
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "recorded-session",
+              "version": "1.0.0"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      },
+      "reply": {
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"ifsc\":\"SBIN0000001\",\"valid_format\":true,\"problem\":null,\"bank_code\":\"SBIN\",\"bank_name\":\"State Bank of India\",\"exists\":true,\"release\":\"v2.0.62\"}"
+            }
+          ],
+          "structuredContent": {
+            "ifsc": "SBIN0000001",
+            "valid_format": true,
+            "problem": null,
+            "bank_code": "SBIN",
+            "bank_name": "State Bank of India",
+            "exists": true,
+            "release": "v2.0.62"
+          },
+          "resultType": "complete",
+          "_meta": {
+            "io.modelcontextprotocol/serverInfo": {
+              "name": "ifsc-mcp",
+              "version": "0.1.0"
+            }
+          }
+        },
+        "jsonrpc": "2.0",
+        "id": 5
+      }
+    },
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "id": 6,
+        "method": "tools/call",
+        "params": {
+          "name": "list_banks",
+          "arguments": {
+            "query": "hdfc",
+            "limit": 1
+          },
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "recorded-session",
+              "version": "1.0.0"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      },
+      "reply": {
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"release\":\"v2.0.62\",\"matching_banks\":1,\"total_banks\":3,\"total_branches\":8,\"banks\":[{\"code\":\"HDFC\",\"name\":\"HDFC Bank\",\"branches\":3}]}"
+            }
+          ],
+          "structuredContent": {
+            "release": "v2.0.62",
+            "matching_banks": 1,
+            "total_banks": 3,
+            "total_branches": 8,
+            "banks": [
+              {
+                "code": "HDFC",
+                "name": "HDFC Bank",
+                "branches": 3
+              }
+            ]
+          },
+          "resultType": "complete",
+          "_meta": {
+            "io.modelcontextprotocol/serverInfo": {
+              "name": "ifsc-mcp",
+              "version": "0.1.0"
+            }
+          }
+        },
+        "jsonrpc": "2.0",
+        "id": 6
+      }
+    },
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "id": 7,
+        "method": "tools/call",
+        "params": {
+          "name": "search_branches",
+          "arguments": {
+            "bank": "HDFC",
+            "state": "MAHARASHTRA",
+            "limit": 2
+          },
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "recorded-session",
+              "version": "1.0.0"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      },
+      "reply": {
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"release\":\"v2.0.62\",\"bank_code\":\"HDFC\",\"bank_name\":\"HDFC Bank\",\"state\":\"MAHARASHTRA\",\"place\":null,\"text\":null,\"total_matches\":3,\"offset\":0,\"returned\":2,\"next_cursor\":\"2.hulvdb\",\"files_read\":2,\"files_in_bank\":2,\"branches\":[{\"ifsc\":\"HDFC0000001\",\"bank\":\"HDFC Bank\",\"bank_code\":\"HDFC\",\"branch\":\"TULSIANI CHMBRS - NARIMAN PT\",\"address\":\"101-104 TULSIANI CHAMBERSFREE PRESS JOURNAL MARGNARIMAN POINTMUMBAI MAHARASHTRA 400 021\",\"city\":\"GREATER MUMBAI\",\"district\":\"MUMBAI\",\"state\":\"MAHARASHTRA\",\"micr\":\"400240003\",\"contact\":\"+919890603333\",\"swift\":\"HDFCINBB\",\"payment_systems\":{\"upi\":true,\"rtgs\":true,\"neft\":true,\"imps\":true}},{\"ifsc\":\"HDFC0000002\",\"bank\":\"HDFC Bank\",\"bank_code\":\"HDFC\",\"branch\":\"MUMBAI - KHAR WEST\",\"address\":\"SWAGATAM,OPP. KHAR POLICE STATION,S.V.ROAD, KHAR WEST MUMBAI MAHARASHTRA400 052\",\"city\":\"GREATER MUMBAI\",\"district\":\"MUMBAI\",\"state\":\"MAHARASHTRA\",\"micr\":\"400240004\",\"contact\":\"+919890603333\",\"swift\":\"HDFCINBB\",\"payment_systems\":{\"upi\":true,\"rtgs\":true,\"neft\":true,\"imps\":true}}]}"
+            }
+          ],
+          "structuredContent": {
+            "release": "v2.0.62",
+            "bank_code": "HDFC",
+            "bank_name": "HDFC Bank",
+            "state": "MAHARASHTRA",
+            "place": null,
+            "text": null,
+            "total_matches": 3,
+            "offset": 0,
+            "returned": 2,
+            "next_cursor": "2.hulvdb",
+            "files_read": 2,
+            "files_in_bank": 2,
+            "branches": [
+              {
+                "ifsc": "HDFC0000001",
+                "bank": "HDFC Bank",
+                "bank_code": "HDFC",
+                "branch": "TULSIANI CHMBRS - NARIMAN PT",
+                "address": "101-104 TULSIANI CHAMBERSFREE PRESS JOURNAL MARGNARIMAN POINTMUMBAI MAHARASHTRA 400 021",
+                "city": "GREATER MUMBAI",
+                "district": "MUMBAI",
+                "state": "MAHARASHTRA",
+                "micr": "400240003",
+                "contact": "+919890603333",
+                "swift": "HDFCINBB",
+                "payment_systems": {
+                  "upi": true,
+                  "rtgs": true,
+                  "neft": true,
+                  "imps": true
+                }
+              },
+              {
+                "ifsc": "HDFC0000002",
+                "bank": "HDFC Bank",
+                "bank_code": "HDFC",
+                "branch": "MUMBAI - KHAR WEST",
+                "address": "SWAGATAM,OPP. KHAR POLICE STATION,S.V.ROAD, KHAR WEST MUMBAI MAHARASHTRA400 052",
+                "city": "GREATER MUMBAI",
+                "district": "MUMBAI",
+                "state": "MAHARASHTRA",
+                "micr": "400240004",
+                "contact": "+919890603333",
+                "swift": "HDFCINBB",
+                "payment_systems": {
+                  "upi": true,
+                  "rtgs": true,
+                  "neft": true,
+                  "imps": true
+                }
+              }
+            ]
+          },
+          "resultType": "complete",
+          "_meta": {
+            "io.modelcontextprotocol/serverInfo": {
+              "name": "ifsc-mcp",
+              "version": "0.1.0"
+            }
+          }
+        },
+        "jsonrpc": "2.0",
+        "id": 7
+      }
+    }
+  ]
+}
