@@ -3,12 +3,13 @@
 
 import { gunzipSync } from "node:zlib";
 import { type CompactBank, compactBank, expandList, reconcile } from "./compact.ts";
-import { fetchAsset } from "./download.ts";
+import { fetchAsset, type RetryOptions } from "./download.ts";
 import { checkBankFile, unknownFields } from "./schema.ts";
 import { CHUNK_ROWS, type Pin } from "./source.ts";
 import { readTar } from "./tar.ts";
 
-const CACHE = "data/cache";
+/** Where the scripts of this repo keep downloads. An installed server keeps them in the user's cache. */
+export const DOWNLOADS = "data/cache";
 
 export interface LoadedRelease {
   pin: Pin;
@@ -17,10 +18,14 @@ export interface LoadedRelease {
   newFields: string[];
 }
 
-export async function loadRelease(pin: Pin): Promise<LoadedRelease> {
-  const archive = gunzipSync(await fetchAsset(pin.assets.byBank, CACHE));
+export async function loadRelease(
+  pin: Pin,
+  downloads: string,
+  options: RetryOptions = {},
+): Promise<LoadedRelease> {
+  const archive = gunzipSync(await fetchAsset(pin.assets.byBank, downloads, options));
   const list = JSON.parse(
-    new TextDecoder().decode(await fetchAsset(pin.assets.list, CACHE)),
+    new TextDecoder().decode(await fetchAsset(pin.assets.list, downloads, options)),
   ) as Record<string, (string | number)[]>;
   const banks: CompactBank[] = [];
   const newFields = new Set<string>();

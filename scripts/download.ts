@@ -87,7 +87,9 @@ export async function fetchAsset(
     options,
   );
   await mkdir(cacheDir, { recursive: true });
-  await writeFile(`${path}.part`, bytes);
-  await rename(`${path}.part`, path);
+  // Named for the process, so two servers starting together never write the same file.
+  const part = `${path}.${process.pid}.part`;
+  await writeFile(part, bytes);
+  await rename(part, path);
   return bytes;
 }

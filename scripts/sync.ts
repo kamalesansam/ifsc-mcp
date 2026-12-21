@@ -8,7 +8,7 @@
 import { appendFile, mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import { diffReleases } from "./diff.ts";
 import { fetchWithRetry } from "./download.ts";
-import { type LoadedRelease, loadRelease } from "./load.ts";
+import { DOWNLOADS, type LoadedRelease, loadRelease } from "./load.ts";
 import { makeReport, type Report, reportMarkdown } from "./report.ts";
 import { compareTags, type Pin, pinFromRelease, pinSchema, readPin, writePin } from "./source.ts";
 
@@ -30,8 +30,8 @@ async function release(which: string): Promise<Pin> {
 }
 
 async function build(from: Pin, to: Pin): Promise<Report> {
-  const before = await loadRelease(from);
-  const after: LoadedRelease = await loadRelease(to);
+  const before = await loadRelease(from, DOWNLOADS);
+  const after: LoadedRelease = await loadRelease(to, DOWNLOADS);
   return makeReport(before, after, diffReleases(before.banks, after.banks));
 }
 
