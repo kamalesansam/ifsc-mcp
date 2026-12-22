@@ -2,6 +2,7 @@
 // the section the same height in every state.
 
 import { findBank, type DataSource, type PlaceFile } from "./core/dataset.ts";
+import { mapLimit, READS_AT_ONCE } from "./core/pool.ts";
 import { fold } from "./core/search.ts";
 import { callTool } from "./core/tools.ts";
 import {
@@ -38,16 +39,19 @@ export function startSearch(source: DataSource): void {
   // The search the HTML was built with, so "Next five" pages it even before any search runs.
   let lastArgs: SearchArgs = fromForm();
 
+  // The buttons on offer, kept whole so a wider or narrower window can lay them out again.
+  let offered: [string, () => void][] = [];
+
   function say(html: string): void {
     statusText.innerHTML = html;
-    statusActions.replaceChildren();
-    statusActions.hidden = true;
+    offered = [];
+    layOut();
   }
 
-  function offer(label: string, buttons: [string, () => void][]): void {
-    if (label) statusText.append(` ${label}`);
+  /** Draws the offered buttons. The line holds two rows; names that would fall on a third are left out. */
+  function layOut(): void {
     statusActions.replaceChildren();
-    for (const [name, run] of buttons) {
+    for (const [name, run] of offered) {
       const b = document.createElement("button");
       b.type = "button";
       b.className = "textbtn";
@@ -55,12 +59,24 @@ export function startSearch(source: DataSource): void {
       b.addEventListener("click", run);
       statusActions.append(b);
     }
-    statusActions.hidden = buttons.length === 0;
-    // The line holds two rows of buttons; names that would fall on a third row are left out.
+    statusActions.hidden = offered.length === 0;
     const room = 2 * parseFloat(getComputedStyle(next).minHeight);
     while (statusActions.children.length > 1 && statusActions.offsetHeight > room)
       statusActions.lastElementChild?.remove();
   }
+
+  function offer(buttons: [string, () => void][]): void {
+    offered = buttons;
+    layOut();
+  }
+
+  // How many names fit depends on the column's width, so a resize or a turned phone measures again.
+  let laidOutAt = window.innerWidth;
+  window.addEventListener("resize", () => {
+    if (window.innerWidth === laidOutAt) return;
+    laidOutAt = window.innerWidth;
+    if (offered.length > 0) layOut();
+  });
 
   function fromForm(): SearchArgs {
     const args: SearchArgs = { bank: bank.value, limit: PAGE_ROWS };
@@ -96,8 +112,11 @@ export function startSearch(source: DataSource): void {
   async function nearPlaces(args: SearchArgs): Promise<{ lead: string; names: string[] }> {
     const states = await statesOf(args.bank);
     const wanted = args.state ? [states.indexOf(args.state)] : states.map((_, n) => n);
-    const files: PlaceFile[] = await Promise.all(
-      wanted.filter((n) => n >= 0).map((n) => source.places(args.bank, n)),
+    // The search that found nothing read these same files, and the page keeps each file it has read.
+    const files: PlaceFile[] = await mapLimit(
+      wanted.filter((n) => n >= 0),
+      READS_AT_ONCE,
+      (n) => source.places(args.bank, n),
     );
     const names = [...new Set(files.flatMap((f) => f.map(([name]) => name)))].toSorted();
     const typed = fold(args.place ?? "");
@@ -136,6 +155,10 @@ export function startSearch(source: DataSource): void {
       lastArgs = args;
       askedNote.innerHTML = searchAsked(args);
       if (result.error !== undefined) {
+        // The rows on screen belong to an earlier search, so neither pager button applies to them.
+        nextCursor = null;
+        next.disabled = true;
+        first.disabled = true;
         say(esc(result.error));
         return;
       }
@@ -153,7 +176,7 @@ export function startSearch(source: DataSource): void {
       const placeKnown = args.place === undefined || (await placeExists(args));
       if (call !== latest) return;
       if (words !== undefined && placeKnown) {
-        offer("", [
+        offer([
           [
             "Search without the words",
             () => {
@@ -169,7 +192,6 @@ export function startSearch(source: DataSource): void {
         if (call !== latest) return;
         statusText.insertAdjacentHTML("beforeend", ` ${near.lead}`);
         offer(
-          "",
           near.names.map((name) => [
             name,
             () => {
@@ -184,7 +206,7 @@ export function startSearch(source: DataSource): void {
     } catch {
       if (call !== latest) return;
       say("Could not load the branch lists.");
-      offer("", [["Try again", () => void run(args)]]);
+      offer([["Try again", () => void run(args)]]);
     } finally {
       if (call === latest) {
         clearTimeout(skeletonTimer);

@@ -6,9 +6,9 @@ A visitor who has no code finds a branch by bank and place, with the same `searc
 
 ## Phone, 390 px
 
-A new section between the dark band and the register, on the paper, in the same single column, with a hairline rule above it. Top to bottom:
+A new section between the dark band and the register, on the paper, in the same single column. It follows the dark band, so it has no rule above it. Top to bottom:
 
-1. h2 on two lines, one paragraph under it.
+1. h2 on one line, one paragraph under it.
 2. The form, one field per row, each with its label above in 14 px 600: "Bank" (a select), "State" (a select), "City or district" (a text field) with a hint under it, "Words in the branch name or address" (a text field). Then the primary button "Search".
 3. The status line, held at the height of its longest state (three lines and two rows of text buttons, since three long place names wrap at 360 px).
 4. The results: an ordered list of five rows with hairlines between, each row a counterfoil: the code in 600 with tabular figures, then the branch name, and under them in 14 px the city and the district.
@@ -77,6 +77,10 @@ Input: bank code, state (or none), place, words. Output: the tool's reply for a 
 - Success: the rows, the status line, the pager and the Asked note show the new search.
 - Permission denied: not applicable.
 - Only the latest search may touch the section: an older answer that arrives late is dropped.
+- A tool error (a state the bank is not in, a cursor from another search): the sentence the tool gives, and both pager buttons are switched off, since the rows still on screen belong to an earlier search.
+- The offered place names are laid out again when the window's width changes, so the two rows hold as many names as the new width fits.
+- Reading: a search reads a bank's files six at a time (`READS_AT_ONCE` in `src/core/pool.ts`) and matches them in file order, so the ranking does not depend on which file arrives first. Measured on 2026-12-22 on the local preview, in Chromium with 150 ms latency, 1.6 Mbps down and the cache off, median of three: the featured search (22 branch files and one place file) took 6.66 s read one at a time, 4.75 s two at a time, 3.72 s four at a time and 3.46 s six at a time. Eight, twelve and all at once took 3.46 to 3.49 s. The preview serves HTTP/1.1, where the browser itself holds a seventh request back, so more than six was not really tested.
+- No file is fetched twice in one visit: the page keeps every file it has read, and the nearby places after a search with no match come from the place files that search read.
 
 ## Budget
 

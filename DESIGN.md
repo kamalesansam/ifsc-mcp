@@ -20,7 +20,7 @@ Mood: clerical, exact, calm, printed, trustworthy.
 | `--dark` | `#11342a` | Bottle-green ink: all text on paper, the box borders, the slip's rules, the bars of the register. The ground of the one dark band. |
 | `--accent` | `#be3418` | Vermilion, the colour of a bank's rubber stamp. The primary button and the focus ring only. |
 | `--on-accent` | `#ebf0e7` | Text on the primary button. |
-| `--skeleton` | `color-mix(in srgb, var(--dark) 12%, var(--page))` | Skeleton rows on paper, and the empty part of a bar in the register. |
+| `--skeleton` | `color-mix(in srgb, var(--dark) 12%, var(--page))` | Skeleton rows on paper, the empty part of a bar in the register, and the hairline between the rows of branches found. |
 | `--skeleton-dark` | `color-mix(in srgb, var(--page) 16%, var(--dark))` | Hairlines and skeletons on the dark band. |
 
 Measured with `check_look.py`: ink on paper 11.72:1; button text on the accent 4.91:1; the accent against the paper 4.91:1, against the dark band 2.39:1. So primary buttons sit on the paper only, and the focus ring is two-tone (`.two-tone`) on the dark band. Paper on the dark band is the same 11.72:1.
