@@ -32,7 +32,7 @@ Header: "ifsc-mcp". Text button: "Source on GitHub" (https://github.com/kamalesa
 
 h1: "The branch behind every IFSC code."
 
-Standfirst: "An MCP server that tells an AI assistant which bank branch a code belongs to. The same three tools answer here, in your browser, from 183,214 branch codes." The count comes from the index.
+Standfirst: "An MCP server that tells an AI assistant which bank branch a code belongs to. The same four tools answer here, in your browser, from 183,214 branch codes." The count comes from the index.
 
 Form: label "IFSC". Captions "Bank", "Zero", "Branch". Hint: "Four letters for the bank, a zero kept for later use, six letters or digits for the branch." Primary button "Look up". Text button "Try another code". Samples, in order: SBIN0000001 (State Bank of India, Kolkata Main), HDFC0CAACOB (a co-operative bank that uses an HDFC Bank code), UTIB0000001, TNGB0000001 (a bank the release does not name). The build fails if one of them is not in the dataset.
 
