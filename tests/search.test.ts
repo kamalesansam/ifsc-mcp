@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { compactBank, placeFiles } from "../scripts/compact.ts";
 import type { UpstreamBranch } from "../scripts/schema.ts";
+import type { DataSource } from "../src/core/dataset.ts";
+import { READS_AT_ONCE } from "../src/core/pool.ts";
 import { beginsWith, fold, resolveBank, score, search } from "../src/core/search.ts";
 import { callTool } from "../src/core/tools.ts";
 import { fixtureBanks, memorySource } from "./helpers.ts";
@@ -212,5 +214,72 @@ describe("score", () => {
     const first = hits[0]?.branch;
     if (first) expect(score(first, null, [])).toBe(0);
     expect(fold("  bangalore   urban ")).toBe("BANGALORE URBAN");
+  });
+});
+
+// Twenty branches in one town, one row a file, so a search reads twenty files.
+const wide = compactBank(
+  "WIDE",
+  Object.fromEntries(
+    Array.from({ length: 20 }, (_, n) => {
+      const r = row(
+        `WIDE00000${String(n + 1).padStart(2, "0")}`,
+        `HUBLI ${n + 1}`,
+        "HUBLI",
+        "DHARWAD",
+      );
+      return [r.IFSC, r];
+    }),
+  ),
+  1,
+);
+
+/** A source whose files take a while and come back out of order, counting how many are open. */
+function slowSource(): DataSource & { reads: string[]; most: () => number } {
+  const inner = memorySource([wide, test]);
+  let open = 0;
+  let most = 0;
+  const held = async <T>(ms: number, read: () => Promise<T>): Promise<T> => {
+    most = Math.max(most, ++open);
+    await new Promise((done) => setTimeout(done, ms));
+    open--;
+    return read();
+  };
+  return {
+    reads: inner.reads,
+    most: () => most,
+    index: () => inner.index(),
+    // Later files answer sooner, the worst order for a search that trusts arrival.
+    chunk: (bank, n) => held(20 - n, () => inner.chunk(bank, n)),
+    places: (bank, state) => held(1, () => inner.places(bank, state)),
+  };
+}
+
+describe("reading a bank's files", () => {
+  it("reads several at once, never more than the limit, and ranks as if read in order", async () => {
+    const slow = slowSource();
+    const outcome = await search(slow, { bank: "WIDE", place: "hubli" });
+    const plain = await search(memorySource([wide, test]), { bank: "WIDE", place: "hubli" });
+    expect(outcome.filesRead).toBe(20);
+    expect(slow.most()).toBe(READS_AT_ONCE);
+    expect(outcome.hits.map((h) => h.branch.ifsc)).toEqual(plain.hits.map((h) => h.branch.ifsc));
+    expect(outcome.hits[0]?.branch.ifsc).toBe("WIDE0000001");
+  });
+
+  it("reads no file twice, with or without a match", async () => {
+    for (const place of ["hubli", "nowhere"]) {
+      const s = memorySource([wide, test]);
+      await search(s, { bank: "WIDE", place });
+      expect(new Set(s.reads).size).toBe(s.reads.length);
+    }
+  });
+
+  it("fails the search when one file cannot be read", async () => {
+    const s = memorySource([wide, test]);
+    const broken: DataSource = {
+      ...s,
+      chunk: (bank, n) => (n === 3 ? Promise.reject(new Error("HTTP 503")) : s.chunk(bank, n)),
+    };
+    await expect(search(broken, { bank: "WIDE", place: "hubli" })).rejects.toThrow("HTTP 503");
   });
 });

@@ -9,6 +9,7 @@ import {
   type DataSource,
   decodeRow,
 } from "./dataset.ts";
+import { mapLimit, READS_AT_ONCE } from "./pool.ts";
 
 export interface SearchQuery {
   bank: string;
@@ -140,7 +141,7 @@ async function chunksFor(
   if (stateIndex === undefined && place === null)
     return { chunks: bank.chunks.map((_, n) => n), placeFilesRead: 0 };
   const states = stateIndex === undefined ? bank.states.map((_, n) => n) : [stateIndex];
-  const files = await Promise.all(states.map((n) => source.places(bank.code, n)));
+  const files = await mapLimit(states, READS_AT_ONCE, (n) => source.places(bank.code, n));
   const wanted = new Set<number>();
   for (const file of files) {
     for (const [name, at] of file) {
@@ -173,9 +174,11 @@ export async function search(source: DataSource, query: SearchQuery): Promise<Se
   }
 
   const { chunks, placeFilesRead } = await chunksFor(source, bank, stateIndex, place);
+  // The files arrive a few at a time and are matched in their own order, so the ranking's ties
+  // by code do not depend on which file came back first.
+  const loaded = await mapLimit(chunks, READS_AT_ONCE, (n) => source.chunk(bank.code, n));
   const hits: SearchHit[] = [];
-  for (const n of chunks) {
-    const chunk = await source.chunk(bank.code, n);
+  for (const chunk of loaded) {
     for (const row of chunk.rows) {
       const branch = decodeRow(bank.code, chunk, row);
       if (state !== null && fold(branch.state) !== state) continue;
