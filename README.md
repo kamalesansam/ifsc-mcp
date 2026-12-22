@@ -142,6 +142,10 @@ Set `IFSC_DATA_DIR` to read the dataset from a folder of your own, such as `publ
 
 ## What is next
 
-Shipped: [#6](https://github.com/kamalesansam/ifsc-mcp/pull/6) the lookup tools and the page, [#10](https://github.com/kamalesansam/ifsc-mcp/pull/10) `search_branches` and the page's search, [#12](https://github.com/kamalesansam/ifsc-mcp/pull/12) the weekly sync and its report, [#14](https://github.com/kamalesansam/ifsc-mcp/pull/14) the `npx` command, [#15](https://github.com/kamalesansam/ifsc-mcp/pull/15) the recorded sessions and generated codes, [#16](https://github.com/kamalesansam/ifsc-mcp/pull/16) a bank's files read six at a time. No release newer than v2.0.62 exists yet, so the sync has not proposed one.
+Shipped: [#6](https://github.com/kamalesansam/ifsc-mcp/pull/6) the lookup tools and the page, [#10](https://github.com/kamalesansam/ifsc-mcp/pull/10) `search_branches` and the page's search, [#12](https://github.com/kamalesansam/ifsc-mcp/pull/12) the weekly sync and its report, [#14](https://github.com/kamalesansam/ifsc-mcp/pull/14) the `npx` command, [#15](https://github.com/kamalesansam/ifsc-mcp/pull/15) the recorded sessions and generated codes, [#16](https://github.com/kamalesansam/ifsc-mcp/pull/16) a bank's files read six at a time.
 
-1. [#13](https://github.com/kamalesansam/ifsc-mcp/issues/13) A passbook of releases on the page, from the reconciliation reports.
+The weekly sync first ran by itself on 2026-12-21 ([run 50787688032](https://github.com/kamalesansam/ifsc-mcp/actions/runs/50787688032)), about seven hours after its set time, and found nothing newer than v2.0.62. So its last three steps, which test a new release and propose it, have run only against a local stand-in for GitHub. The first release after v2.0.62 will be their first real run.
+
+Not built yet:
+
+1. [#13](https://github.com/kamalesansam/ifsc-mcp/issues/13) A passbook of releases on the page: one line for each release, from the reconciliation reports.
