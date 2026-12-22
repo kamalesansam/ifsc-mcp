@@ -15,7 +15,7 @@ At rest, top to bottom, one column 358 px wide:
 5. The dark band: h2, one paragraph, four numbered steps written from the visitor's last lookup, then the two lists, Asked and Answered.
 6. The register: h2, three short paragraphs, twelve banks with bars, the text button "Show all 260 banks", the line on how the counts are reproduced.
 7. Why it matters: h2 and two paragraphs.
-8. What is next: h2, the roadmap of five rows, a sentence, the primary button "Open the source on GitHub" and the text button "Read the case study".
+8. What is next: h2, the roadmap of six rows, a sentence, the primary button "Open the source on GitHub" and the text button "Read the case study".
 9. Footer: the credit and the licences as text buttons.
 
 On first view the featured code SBIN0000001 is stamped into the boxes, then the slip prints. Everything for it is in the HTML from the build; the script only moves it.
@@ -75,10 +75,11 @@ Why it matters. h2: "Why a tool, and not a guess." Paragraphs: "Indian bank paym
 What is next. h2: "Built in the open, one step at a time." Roadmap rows:
 
 1. "Look up a code" Shipped. "Three tools over stdio, and this page running them." Links to issue 2.
-2. "Search branches" Next. "Find branches by bank, state and city, page by page." Issue 1.
-3. "Weekly sync" Planned. "Check each new release, retry, verify, and propose the changes for review." Issue 4.
-4. "Run it with npx" Planned. "Start the server from any folder with one command." Issue 3.
-5. "Contract tests" Planned. "Replay recorded sessions, so no reply changes unnoticed." Issue 5.
+2. "Search branches" Shipped. "Find branches by bank, state and city, page by page." Links to pull request 10.
+3. "Weekly sync" Shipped. "Check each new release, retry, verify, and propose the changes for review." Pull request 12.
+4. "Run it with npx" Shipped. "Start the server from any folder with one command." Pull request 14.
+5. "Contract tests" Shipped. "Replay recorded sessions, so no reply changes unnoticed." Pull request 15.
+6. "A passbook of releases" Next. "One line for each release: the branches added, removed and changed." Issue 13. Added on 2026-12-22 when the project closed, as the one feature not reached.
 
 Sentence: "The source, the tests and the dataset build are public." Primary button "Open the source on GitHub". Text button "Read the case study" (README).
 
