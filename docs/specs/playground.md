@@ -65,7 +65,7 @@ Answered: one row per field of the reply (bank, bank_code, branch, address, city
 Register. h2: "The register, bank by bank." Paragraphs:
 
 1. "The data is release v2.0.62 of the open IFSC list that Razorpay builds from RBI's files, published on 1 September 2026. It holds 183,214 branch codes under 260 bank codes."
-2. "2,199 branches use the code of a bank that does not run them. Most are co-operative banks that clear their payments through a larger bank, so their codes start with that bank's letters. The slip names both."
+2. "Small banks, mostly co-operatives, clear their payments through a larger bank, so their codes start with that bank's letters. For 2,199 such branches the list names the small bank, and the slip shows both. For at least 3,300 more the list names the larger bank, and the branch name shows the small one."
 3. "N branches under M bank codes carry no bank name in this release. The slip says so rather than guess."
 
 List rows: the bank's name (or "Not named in this release"), its code, its branch count, and a bar. Text button: "Show all 260 banks" / "Show the largest twelve". Reproduce line: "npm run data downloads the release, checks both files against their SHA-256, checks that the 183,214 codes match the release's own list, and writes these counts."

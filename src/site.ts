@@ -1,6 +1,7 @@
 // Fills the slots in index.html at build time from the dataset, and fails the build when a
 // sentence written in words stops being true of the data.
 
+import { countCoopBranches } from "./coop-branches.ts";
 import { FEATURED, FEATURED_SEARCH, SAMPLES } from "./samples.ts";
 import { findBank, type DatasetIndex, type DataSource } from "./core/dataset.ts";
 import { parseIfsc } from "./core/ifsc.ts";
@@ -38,6 +39,9 @@ export async function siteSlots(source: DataSource): Promise<Record<string, stri
   // The register's paragraphs say these in words; stop the build if the data stops saying them.
   if (index.stats.runByOtherBank === 0)
     throw new Error("The register says some branches use another bank's code");
+  const coopBranches = await countCoopBranches(source);
+  if (coopBranches < 100)
+    throw new Error("The register says some rows name the larger bank at a co-operative branch");
   if (index.stats.unnamedBranches === 0)
     throw new Error("The register says some branches carry no bank name");
   const searchArgs = { ...FEATURED_SEARCH, limit: PAGE_ROWS };
@@ -55,6 +59,8 @@ export async function siteSlots(source: DataSource): Promise<Record<string, stri
     branches: int.format(index.branches),
     banks: int.format(index.banks.length),
     "run-by-other": int.format(index.stats.runByOtherBank),
+    // The count rests on a pattern that misses some names, so the page rounds it down.
+    "coop-branches": int.format(Math.floor(coopBranches / 100) * 100),
     "unnamed-branches": int.format(index.stats.unnamedBranches),
     "unnamed-banks": int.format(index.stats.unnamedBanks),
     "boxes-bank": boxes.slice(0, 4).join(""),
