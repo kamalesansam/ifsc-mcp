@@ -129,7 +129,7 @@ export function answered(trace: Trace): string {
   if (result.error !== undefined)
     return [row("isError", value(true)), row("text", quoted(`"${result.error}"`))].join("");
   return Object.entries(result.data)
-    .map(([k, v]) => row(esc(k), value(v)))
+    .map(([k, v]) => row(esc(k).replaceAll("_", "_<wbr>"), value(v)))
     .join("");
 }
 

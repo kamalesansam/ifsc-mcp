@@ -57,7 +57,7 @@ Every bank transfer in India names the receiving branch by its IFSC, an eleven-c
 
 ## What it does
 
-- **Four tools.** `lookup_ifsc` returns the branch behind a code: the bank that runs it, branch name, address, city, district, state, MICR, phone, SWIFT and the payment systems it takes (UPI, RTGS, NEFT, IMPS). `validate_ifsc` says whether a string has the shape of an IFSC, names the rule it breaks if not, and whether the code exists. `list_banks` lists banks with their codes and branch counts, filtered by name or code. `search_branches` finds a bank's branches by state, city or district, and whole words in the branch name or address, ranked and paged with a cursor.
+- **Four tools.** `lookup_ifsc` returns the row behind a code: the bank as the list names it, the bank the first four letters belong to, branch name, address, city, district, state, MICR, phone, SWIFT and the payment systems it takes (UPI, RTGS, NEFT, IMPS). `validate_ifsc` says whether a string has the shape of an IFSC, names the rule it breaks if not, whether the code exists, and the same two banks and branch name as the lookup. `list_banks` lists banks with their codes and branch counts, filtered by name or code. `search_branches` finds a bank's branches by state, city or district, and whole words in the branch name or address, ranked and paged with a cursor.
 - **Plain answers to bad input.** A malformed code gets one sentence naming the rule ("The fifth character is always a zero. This one is "O"."), and an unknown code says whether the bank or only the branch is missing, with the release it checked.
 - **A checked dataset.** `npm run data` downloads the pinned release, checks both files against the SHA-256 GitHub reports for them, checks every row, and checks that the codes match the release's own list exactly.
 - **A weekly sync.** Every Monday a workflow looks for a newer release. When there is one, it runs the same checks, compares every branch with the pinned release, and proposes the move with a reconciliation report. A person reviews and merges it.
@@ -68,7 +68,8 @@ Every bank transfer in India names the receiving branch by its IFSC, an eleven-c
 | Measure | Value | Source |
 | --- | --- | --- |
 | Branch codes | 183,214 under 260 bank codes | `public/data/index.json`, written by `npm run data` from release v2.0.62 |
-| Branches that use another bank's code | 2,199 | the same index, `stats.runByOtherBank` |
+| Branches whose row names another bank than the one that owns the code | 2,199 | the same index, `stats.runByOtherBank` |
+| Branches whose row names the larger bank, at a branch named after a co-operative bank | at least 3,300 | 3,344 match the pattern in `src/coop-branches.ts`, which `npm run build` counts again. One is a false hit and at least 200 more are missed: see [`docs/model-test`](docs/model-test) |
 | Branches with no bank name in the release | 1,035 under 19 bank codes | `stats.unnamedBranches`, `stats.unnamedBanks` |
 | Files a lookup reads | the index (49,878 bytes, 7,481 gzipped) and one bank file of at most 500 rows (the largest, 111,873 bytes; the largest gzipped, 32,025 bytes) | measured on the build output, gzip level 6 |
 | Files a search reads | one place file per state searched (1,680 in all, the largest 43,530 bytes, 12,277 gzipped) and the bank files they name: 2 of SBI's 53 for Munnar in Kerala, 22 of HDFC Bank's 23 for Pune in Maharashtra, 48 of SBI's 53 for Lucknow in any state | `files_read` in the tool's reply, on release v2.0.62 |
@@ -77,7 +78,18 @@ Every bank transfer in India names the receiving branch by its IFSC, an eleven-c
 | Page script on first view | 32.1 KB gzipped | `vite build` |
 | Lighthouse mobile performance | 100 (largest paint 0.8 s), three runs | Lighthouse 13.9 on the local build, 2026-12-19 |
 
-The co-operative banks are the surprise in the data. Many small co-operative banks clear payments through a larger bank, so their branches carry that bank's code: HDFC0CAACOB starts with HDFC but is a branch of Akhand Anand Co.op Bank. The tools return the bank that runs the branch, and the page adds a "Code belongs to" row when the two differ.
+The co-operative banks are the surprise in the data. Many small co-operative banks clear payments through a larger bank, so their branches carry that bank's code: HDFC0CAACOB starts with HDFC but is a branch of Akhand Anand Co.op Bank. For about 2,200 of these branches the list names the small bank. For at least 3,300 more it names the larger one, and the branch name shows the small one: HDFC0CPD182 is listed under HDFC Bank, at the branch "PUNE DISTRICT CENTRAL COOP BANK". The tools return the bank in the list and the bank the letters belong to, each under a name that says which it is, and their descriptions say how to read such a row. The page adds a "Code belongs to" row when the two differ.
+
+That wording came from a test. Two models were asked which bank a borrowed code belongs to, 40 codes at a time. Right answers of 40, before and after the change:
+
+| The list names | Question | Claude Haiku 5.5 | Claude Sonnet 5.6 |
+| --- | --- | ---: | ---: |
+| the small bank | Which bank runs the branch? | 38, then 40 | 40, then 39 |
+| the small bank | Is this a valid IFSC? If it is, name the bank. | 12, then 40 | 32, then 40 |
+| the larger bank | Which bank runs the branch? | 0, then 40 | 39, then 40 |
+| the larger bank | Is this a valid IFSC? If it is, name the bank. | 0, then 40 | 12, then 40 |
+
+Sonnet's one miss gave the name of the bank that Pallavan Grama Bank was merged into. On 40 ordinary codes the new wording costs Haiku one, a branch that still carries its bank's old name. The script, all 1,600 answers and the limits of the test are in [`docs/model-test`](docs/model-test). CI counts the table again from those answers; it does not ask the models again.
 
 ## How it works
 

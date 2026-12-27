@@ -91,7 +91,13 @@ async function lookup(source: DataSource, { ifsc }: IfscInput): Promise<ToolResu
       : `No bank uses the code ${parsed.bank} in release ${index.release.tag}.`;
     return { data: { ifsc: parsed.ifsc }, error: why };
   }
-  return { data: { ...branch, release: index.release.tag } };
+  return {
+    data: {
+      ...branch,
+      bank_code_belongs_to: findBank(index, parsed.bank)?.name ?? null,
+      release: index.release.tag,
+    },
+  };
 }
 
 async function validate(source: DataSource, { ifsc }: IfscInput): Promise<ToolResult> {
@@ -104,24 +110,26 @@ async function validate(source: DataSource, { ifsc }: IfscInput): Promise<ToolRe
         valid_format: false,
         problem: describeProblem(parsed.problem),
         bank_code: null,
-        bank_name: null,
+        bank_code_belongs_to: null,
         exists: false,
+        bank_in_list: null,
+        branch: null,
         release: index.release.tag,
       },
     };
   }
   const bank = findBank(index, parsed.bank);
-  const exists = bank
-    ? (await findBranch(source, parsed.bank, parsed.branch)) !== undefined
-    : false;
+  const branch = bank ? await findBranch(source, parsed.bank, parsed.branch) : undefined;
   return {
     data: {
       ifsc: parsed.ifsc,
       valid_format: true,
       problem: null,
       bank_code: parsed.bank,
-      bank_name: bank?.name ?? null,
-      exists,
+      bank_code_belongs_to: bank?.name ?? null,
+      exists: branch !== undefined,
+      bank_in_list: branch?.bank ?? null,
+      branch: branch?.branch ?? null,
       release: index.release.tag,
     },
   };
@@ -181,14 +189,14 @@ export const tools = {
   lookup_ifsc: {
     title: "Look up an IFSC",
     description:
-      "Returns the bank branch behind an IFSC: the bank that runs it, branch name, address, city, district, state, MICR, contact, SWIFT and which payment systems it takes (UPI, RTGS, NEFT, IMPS).",
+      "Returns the row the public list holds for an IFSC: the bank as the list names it, the bank its first four letters belong to, branch name, address, city, district, state, MICR, contact, SWIFT and which payment systems it takes (UPI, RTGS, NEFT, IMPS). Small co-operative banks use a larger bank's letters. For many of them the list names the larger bank, and only the branch name shows the bank that runs the branch: when the branch name is the name of another bank, that is the customer's bank.",
     inputSchema: ifscInput,
     handler: lookup,
   },
   validate_ifsc: {
     title: "Check an IFSC",
     description:
-      "Says whether a string has the shape of an IFSC, which rule it breaks if not, whether its bank code is known, and whether the code exists in the dataset.",
+      "Says whether a string has the shape of an IFSC, which rule it breaks if not, whether the code exists in the dataset, the bank and the branch name the list gives it, and which bank the first four letters belong to. Small co-operative banks use a larger bank's letters. For many of them the list names the larger bank, and only the branch name shows the bank that runs the branch: when the branch name is the name of another bank, that is the customer's bank.",
     inputSchema: ifscInput,
     handler: validate,
   },

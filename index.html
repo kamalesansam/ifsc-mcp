@@ -108,7 +108,7 @@
       <section class="col sect rule" aria-labelledby="reg-title">
         <h2 id="reg-title">The register, bank by bank.</h2>
         <p class="prose">The data is release {{release}} of the open IFSC list that Razorpay builds from RBI's files, published on {{release-date}}. It holds <span class="num">{{branches}}</span> branch codes under <span class="num">{{banks}}</span> bank codes.</p>
-        <p class="prose"><span class="num">{{run-by-other}}</span> branches use the code of a bank that does not run them. Most are co-operative banks that clear their payments through a larger bank, so their codes start with that bank's letters. The slip names both.</p>
+        <p class="prose">Small banks, mostly co-operatives, clear their payments through a larger bank, so their codes start with that bank's letters. For <span class="num">{{run-by-other}}</span> such branches the list names the small bank, and the slip shows both. For at least <span class="num">{{coop-branches}}</span> more the list names the larger bank, and the branch name shows the small one.</p>
         <p class="prose"><span class="num">{{unnamed-branches}}</span> branches under <span class="num">{{unnamed-banks}}</span> bank codes carry no bank name in this release. The slip says so rather than guess.</p>
         <ol class="register" id="register">{{register-rows}}</ol>
         <div class="links">
