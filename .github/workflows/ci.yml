@@ -28,6 +28,8 @@ jobs:
       - run: npm run sync -- verify
       - run: npm run data
       - run: npm run build
+      # The README's table of model answers, counted again from the saved answers.
+      - run: python3 docs/model-test/borrowed_codes.py check
 
   # The README's npx command, from an empty folder with an empty home and npm cache.
   npx:
