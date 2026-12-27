@@ -17,7 +17,9 @@ KIND=own is the control: branches of the big banks themselves, where the bank in
 right answer. Half of them have a word in the branch name that a co-operative bank could have too
 ("BANK COLONY", "SAHAKAR NAGAR").
 
-IFSC_REPO picks the copy of the server that is asked, and LABEL names that copy in the answers.
+IFSC_REPO picks the copy of the server that is asked, this one unless set, and LABEL names it in
+the answers. "published server" is the server before the change of 28 December 2026, "second copy"
+the server after it, and "fixed copy" a first attempt at the change.
 
 Usage: borrowed_codes.py <model> <condition> [workers]     appends to answers.jsonl
        borrowed_codes.py score                              prints the table
@@ -29,7 +31,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.environ.get("IFSC_REPO", os.path.dirname(os.path.dirname(HERE)))
 OUT = os.path.join(HERE, "answers.jsonl")
 SEED = int(os.environ.get("SEED", "20261227"))
-LABEL = os.environ.get("LABEL", "published server")
+LABEL = os.environ.get("LABEL", "this copy")
 KIND = os.environ.get("KIND", "named")
 COOP = re.compile(r"CO[ .\-]*OP|SAHAKAR|SAHKAR|DCCB|DCC BANK|\bUCB\b|NAGARI[KA]? |NAGRIK|MERCANTILE", re.I)
 BANK = re.compile(r"BANK|\bBK\b|\bBNK\b|DCCB|\bUCB\b", re.I)
