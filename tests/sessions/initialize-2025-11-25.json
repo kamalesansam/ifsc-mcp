@@ -50,7 +50,7 @@
             {
               "name": "lookup_ifsc",
               "title": "Look up an IFSC",
-              "description": "Returns the bank branch behind an IFSC: the bank that runs it, branch name, address, city, district, state, MICR, contact, SWIFT and which payment systems it takes (UPI, RTGS, NEFT, IMPS).",
+              "description": "Returns the row the public list holds for an IFSC: the bank as the list names it, the bank its first four letters belong to, branch name, address, city, district, state, MICR, contact, SWIFT and which payment systems it takes (UPI, RTGS, NEFT, IMPS). Small co-operative banks use a larger bank's letters. For many of them the list names the larger bank, and only the branch name shows the bank that runs the branch: when the branch name is the name of another bank, that is the customer's bank.",
               "inputSchema": {
                 "type": "object",
                 "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -67,7 +67,7 @@
             {
               "name": "validate_ifsc",
               "title": "Check an IFSC",
-              "description": "Says whether a string has the shape of an IFSC, which rule it breaks if not, whether its bank code is known, and whether the code exists in the dataset.",
+              "description": "Says whether a string has the shape of an IFSC, which rule it breaks if not, whether the code exists in the dataset, the bank and the branch name the list gives it, and which bank the first four letters belong to. Small co-operative banks use a larger bank's letters. For many of them the list names the larger bank, and only the branch name shows the bank that runs the branch: when the branch name is the name of another bank, that is the customer's bank.",
               "inputSchema": {
                 "type": "object",
                 "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -169,7 +169,7 @@
           "content": [
             {
               "type": "text",
-              "text": "{\"ifsc\":\"HDFC0CAACOB\",\"bank\":\"Akhand Anand Co.op Bank\",\"bank_code\":\"HDFC\",\"branch\":\"Akhand Anand Co.op Bank IMPS\",\"address\":\"NEAR ANATH BALASHRAM, KATARGAM SURAT.395004\",\"city\":\"MUMBAI\",\"district\":\"SURAT\",\"state\":\"MAHARASHTRA\",\"micr\":\"395002437\",\"contact\":\"+912612536772\",\"swift\":\"HDFCINBB\",\"payment_systems\":{\"upi\":true,\"rtgs\":true,\"neft\":true,\"imps\":true},\"release\":\"v2.0.62\"}"
+              "text": "{\"ifsc\":\"HDFC0CAACOB\",\"bank\":\"Akhand Anand Co.op Bank\",\"bank_code\":\"HDFC\",\"branch\":\"Akhand Anand Co.op Bank IMPS\",\"address\":\"NEAR ANATH BALASHRAM, KATARGAM SURAT.395004\",\"city\":\"MUMBAI\",\"district\":\"SURAT\",\"state\":\"MAHARASHTRA\",\"micr\":\"395002437\",\"contact\":\"+912612536772\",\"swift\":\"HDFCINBB\",\"payment_systems\":{\"upi\":true,\"rtgs\":true,\"neft\":true,\"imps\":true},\"bank_code_belongs_to\":\"HDFC Bank\",\"release\":\"v2.0.62\"}"
             }
           ],
           "structuredContent": {
@@ -190,6 +190,7 @@
               "neft": true,
               "imps": true
             },
+            "bank_code_belongs_to": "HDFC Bank",
             "release": "v2.0.62"
           }
         },
@@ -292,7 +293,7 @@
           "content": [
             {
               "type": "text",
-              "text": "{\"ifsc\":\"SBIN0000001\",\"valid_format\":true,\"problem\":null,\"bank_code\":\"SBIN\",\"bank_name\":\"State Bank of India\",\"exists\":true,\"release\":\"v2.0.62\"}"
+              "text": "{\"ifsc\":\"SBIN0000001\",\"valid_format\":true,\"problem\":null,\"bank_code\":\"SBIN\",\"bank_code_belongs_to\":\"State Bank of India\",\"exists\":true,\"bank_in_list\":\"State Bank of India\",\"branch\":\"KOLKATA MAIN\",\"release\":\"v2.0.62\"}"
             }
           ],
           "structuredContent": {
@@ -300,8 +301,10 @@
             "valid_format": true,
             "problem": null,
             "bank_code": "SBIN",
-            "bank_name": "State Bank of India",
+            "bank_code_belongs_to": "State Bank of India",
             "exists": true,
+            "bank_in_list": "State Bank of India",
+            "branch": "KOLKATA MAIN",
             "release": "v2.0.62"
           }
         },
@@ -326,7 +329,7 @@
           "content": [
             {
               "type": "text",
-              "text": "{\"ifsc\":\"SBIN00000-1\",\"valid_format\":false,\"problem\":\"The last six characters name the branch and must be letters or digits. Character 10 is not.\",\"bank_code\":null,\"bank_name\":null,\"exists\":false,\"release\":\"v2.0.62\"}"
+              "text": "{\"ifsc\":\"SBIN00000-1\",\"valid_format\":false,\"problem\":\"The last six characters name the branch and must be letters or digits. Character 10 is not.\",\"bank_code\":null,\"bank_code_belongs_to\":null,\"exists\":false,\"bank_in_list\":null,\"branch\":null,\"release\":\"v2.0.62\"}"
             }
           ],
           "structuredContent": {
@@ -334,8 +337,10 @@
             "valid_format": false,
             "problem": "The last six characters name the branch and must be letters or digits. Character 10 is not.",
             "bank_code": null,
-            "bank_name": null,
+            "bank_code_belongs_to": null,
             "exists": false,
+            "bank_in_list": null,
+            "branch": null,
             "release": "v2.0.62"
           }
         },

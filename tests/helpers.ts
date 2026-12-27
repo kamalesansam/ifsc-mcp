@@ -11,6 +11,31 @@ export const fixture = JSON.parse(
   readFileSync(new URL("fixtures/by-bank.json", import.meta.url), "utf8"),
 ) as Record<string, Record<string, UpstreamBranch>>;
 
+/**
+ * One more real row, kept apart so the fixture's counts stand: the list names HDFC Bank, and the
+ * branch name is that of the co-operative bank whose branch it is.
+ */
+export const bankInBranchName: Record<string, UpstreamBranch> = {
+  HDFC0CPD182: {
+    BANK: "HDFC Bank",
+    IFSC: "HDFC0CPD182",
+    MICR: "412174060",
+    BRANCH: "PUNE DISTRICT CENTRAL COOP BANK",
+    ADDRESS: "A P KAPURHOL TAL BHOR DIST PUNE",
+    STATE: "MAHARASHTRA",
+    CONTACT: "+912118274159",
+    UPI: true,
+    RTGS: true,
+    CITY: "PUNE",
+    CENTRE: "PUNE",
+    DISTRICT: "PUNE",
+    NEFT: true,
+    IMPS: true,
+    SWIFT: "HDFCINBB",
+    ISO3166: "IN-MH",
+  },
+};
+
 export const release = {
   tag: "v2.0.62",
   published: "2026-09-01",
