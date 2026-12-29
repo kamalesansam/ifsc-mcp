@@ -1,8 +1,21 @@
 {
   "name": "ifsc-mcp",
-  "private": true,
   "version": "0.1.0",
   "description": "MCP server for Indian bank branch lookups by IFSC, with the same tools running in a browser playground.",
+  "mcpName": "io.github.kamalesansam/ifsc-mcp",
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "ifsc",
+    "india",
+    "banking"
+  ],
+  "homepage": "https://kamalesansam.github.io/ifsc-mcp/",
+  "bugs": "https://github.com/kamalesansam/ifsc-mcp/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kamalesansam/ifsc-mcp.git"
+  },
   "license": "MIT",
   "type": "module",
   "bin": {
