@@ -1,0 +1,20 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.kamalesansam/ifsc-mcp",
+  "description": "Indian bank branch lookup by IFSC: the listed bank, the branch and the bank that owns the code.",
+  "repository": {
+    "url": "https://github.com/kamalesansam/ifsc-mcp",
+    "source": "github"
+  },
+  "version": "0.1.0",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "ifsc-mcp",
+      "version": "0.1.0",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}
