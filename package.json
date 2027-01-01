@@ -35,7 +35,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@fontsource/atkinson-hyperlegible-next": "^5.3.1",
+    "@fontsource/atkinson-hyperlegible-next": "^6.0.0",
     "@fontsource/libre-caslon-display": "^5.3.1",
     "@modelcontextprotocol/client": "^2.6.0",
     "@types/node": "^26.6.12",
